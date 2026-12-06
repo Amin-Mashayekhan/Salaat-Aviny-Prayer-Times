@@ -86,8 +86,8 @@ here or from the About page of the app, and only from there.
 
 | Way | Where it works | Details |
 |---|---|---|
-| Iranian bank card | **Iran only** (Iranian bank cards on the Shetab network) | Card number: `6219 8618 3801 9973` |
-| USDT (Tether) | **All countries**, wherever a crypto wallet or exchange is available | Network: **BEP20 (BNB Smart Chain)**<br>Address: `0x4319c7ad3dd5099d93f8128b68494486b01bede1` |
+| Iranian bank card (Card number) | **Iran only** (Iranian bank cards on the Shetab network) | `6219 8618 3801 9973` |
+| USDT (Tether) Network: **BEP20 (BNB Smart Chain)**<br>Address | **All countries**, wherever a crypto wallet or exchange is available | `0x4319c7ad3dd5099d93f8128b68494486b01bede1` |
 
 Send only USDT over the BEP20 network to that address. Another coin, or another network, loses the money.
 
@@ -135,8 +135,8 @@ are CC0.
 
 | روش | قابل استفاده در | مشخصات |
 |---|---|---|
-| کارت بانکی ایران | **فقط ایران** (کارت‌های بانکی ایرانی عضو شبکه‌ی شتاب) | شماره‌ی کارت: `6219 8618 3801 9973` |
-| رمزارز USDT (تتر) | **همه‌ی کشورها** (هر جا که کیف پول یا صرافی رمزارز در دسترس باشد) | شبکه: **BEP20 (BNB Smart Chain)**<br>آدرس: `0x4319c7ad3dd5099d93f8128b68494486b01bede1` |
+| کارت بانکی ایران ( شماره‌ی کارت) | **فقط ایران** (کارت‌های بانکی ایرانی عضو شبکه‌ی شتاب) | `6219 8618 3801 9973` |
+| رمزارز USDT (تتر)  شبکه: **BEP20 (BNB Smart Chain)**<br>آدرس | **همه‌ی کشورها** (هر جا که کیف پول یا صرافی رمزارز در دسترس باشد) | `0x4319c7ad3dd5099d93f8128b68494486b01bede1` |
 
 فقط USDT را از شبکه‌ی BEP20 بفرستید؛ ارسال رمزارز دیگر یا از شبکه‌ی دیگر باعث از دست رفتن مبلغ می‌شود.
 
