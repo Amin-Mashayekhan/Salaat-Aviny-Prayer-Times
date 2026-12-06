@@ -5,7 +5,9 @@ name: release
 #
 #   git tag v1.1.0 && git push origin v1.1.0
 #
-# The tag must match `version:` in app/pubspec.yaml (without the +build part).
+# The tag must match `version:` in app/pubspec.yaml (without the +build part),
+# and the +build part (the Android versionCode) must be higher than in every
+# earlier release tag, so that a new APK installs as an update.
 #
 # Android signing: add these repository secrets to sign the APK with your own
 # key (needed so later versions install as updates):
@@ -39,6 +41,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          fetch-depth: 0  # the build-number check below reads the earlier tags
       - id: version
         name: The tag must match the app version
         run: |
@@ -48,6 +51,25 @@ jobs:
             echo "Tag $TAG does not match app/pubspec.yaml version $pubspec"; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: The build number must be higher than in every earlier release
+        # The number after + in app/pubspec.yaml is the Android versionCode.
+        # Android refuses to install an APK with a lower versionCode over the
+        # installed one, so each release must raise it.
+        run: |
+          build=$(sed -n 's/^version:[^+]*+\([0-9][0-9]*\).*/\1/p' app/pubspec.yaml)
+          if [ -z "$build" ]; then
+            echo "app/pubspec.yaml has no +build number (the Android versionCode)"; exit 1
+          fi
+          highest=0; from=none
+          for t in $(git tag --merged "$TAG" --list 'v*.*.*'); do
+            [ "$t" = "$TAG" ] && continue
+            b=$(git show "$t:app/pubspec.yaml" 2>/dev/null | sed -n 's/^version:[^+]*+\([0-9][0-9]*\).*/\1/p')
+            if [ -n "$b" ] && [ "$b" -gt "$highest" ]; then highest=$b; from=$t; fi
+          done
+          if [ "$build" -le "$highest" ]; then
+            echo "Build number +$build is not higher than +$highest in $from; raise it in app/pubspec.yaml"; exit 1
+          fi
+          echo "Build number +$build (highest earlier: +$highest in $from)"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
