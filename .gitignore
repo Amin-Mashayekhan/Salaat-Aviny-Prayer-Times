@@ -13,3 +13,6 @@ coverage/
 
 # Locally built files for sharing (releases are built by CI)
 /dist/
+
+# Local Claude Code files (launch settings, review notes)
+/.claude/
