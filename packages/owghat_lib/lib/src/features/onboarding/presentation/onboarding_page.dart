@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:owghat_lib/l10n/gen/app_localizations.dart';
 import 'package:owghat_lib/src/app/theme/app_theme.dart';
+import 'package:owghat_lib/src/core/format/formatter.dart';
 import 'package:owghat_lib/src/core/platform/platform_providers.dart';
 import 'package:owghat_lib/src/features/azan/application/azan_playback.dart';
 import 'package:owghat_lib/src/features/locations/application/location_providers.dart';
@@ -12,6 +13,7 @@ import 'package:owghat_lib/src/features/places/presentation/place_search_panel.d
 import 'package:owghat_lib/src/features/settings/application/formatter_provider.dart';
 import 'package:owghat_lib/src/features/settings/application/settings_controller.dart';
 import 'package:owghat_lib/src/features/settings/domain/app_settings.dart';
+import 'package:owghat_lib/src/features/settings/domain/sound_ref.dart';
 
 /// The first-run flow: one centred card (on a phone, the whole screen) with
 /// three steps (language, city, azan sample and start with Windows), a
@@ -410,6 +412,11 @@ class _AzanStep extends ConsumerWidget {
     final launch = ref.watch(
       settingsProvider.select((s) => s.window.launchAtStartup),
     );
+    // The step sets one sound for all five prayers; a file here means the
+    // user chose their own azan.
+    final sound = ref.watch(settingsProvider.select((s) => s.azan.sharedSound));
+    final ownFile = sound != null && sound.kind == SoundKind.file;
+    final controller = ref.read(onboardingProvider.notifier);
 
     return SingleChildScrollView(
       child: Column(
@@ -428,22 +435,51 @@ class _AzanStep extends ConsumerWidget {
               body: l10n.onboardingAzanBodyOnly,
             ),
           const SizedBox(height: Gaps.l),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: playing
-                ? FilledButton.tonalIcon(
-                    key: const Key('onboarding-stop'),
-                    onPressed: () =>
-                        ref.read(azanPlaybackProvider.notifier).stop(),
-                    icon: const Icon(Icons.stop_rounded),
-                    label: Text(l10n.onboardingStopPreview),
+          Text(
+            ownFile
+                ? l10n.settingsAzanSoundFile(
+                    Formatter.isolate(sound.value.split(RegExp(r'[\\/]')).last),
                   )
-                : FilledButton.tonalIcon(
-                    key: const Key('onboarding-preview'),
-                    onPressed: () => ref.read(onboardingPreviewProvider)(),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(l10n.onboardingPreview),
-                  ),
+                : l10n.settingsAzanSoundDefault,
+            key: const Key('onboarding-azan-sound'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: Gaps.s),
+          Wrap(
+            spacing: Gaps.s,
+            runSpacing: Gaps.s,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (playing)
+                FilledButton.tonalIcon(
+                  key: const Key('onboarding-stop'),
+                  onPressed: () =>
+                      ref.read(azanPlaybackProvider.notifier).stop(),
+                  icon: const Icon(Icons.stop_rounded),
+                  label: Text(l10n.onboardingStopPreview),
+                )
+              else
+                FilledButton.tonalIcon(
+                  key: const Key('onboarding-preview'),
+                  onPressed: () => ref.read(onboardingPreviewProvider)(),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text(l10n.onboardingPreview),
+                ),
+              // Only where the app can read a file of the user's.
+              if (ref.watch(platformCapabilitiesProvider).fileAccess)
+                OutlinedButton.icon(
+                  key: const Key('onboarding-choose-azan'),
+                  onPressed: controller.chooseAzanFile,
+                  icon: const Icon(Icons.folder_open_outlined),
+                  label: Text(l10n.onboardingChooseAzan),
+                ),
+              if (ownFile)
+                TextButton(
+                  key: const Key('onboarding-bundled-azan'),
+                  onPressed: controller.useBundledAzan,
+                  child: Text(l10n.settingsAzanUseDefault),
+                ),
+            ],
           ),
           if (ref.watch(platformCapabilitiesProvider).autostart) ...[
             const SizedBox(height: Gaps.m),

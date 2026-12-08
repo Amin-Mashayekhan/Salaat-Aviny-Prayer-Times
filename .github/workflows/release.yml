@@ -15,6 +15,13 @@ name: release
 #   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 # Without them the APK is signed with a throw-away debug key: it installs, but
 # a later APK signed with the real key will not install over it.
+#
+# Windows signing (SignPath Foundation, see CODE_SIGNING_POLICY.md): once the
+# project is accepted, add the repository secret SIGNPATH_API_TOKEN and the
+# repository variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and
+# SIGNPATH_SIGNING_POLICY_SLUG. Without SIGNPATH_ORGANIZATION_ID the Windows
+# files are built unsigned, as before. With it, each release waits for the two
+# signing requests (the program, then the installer) to be approved in SignPath.
 
 on:
   push:
@@ -83,8 +90,13 @@ jobs:
   windows:
     needs: check
     runs-on: windows-latest
+    # The signing action reads the uploaded artifact through the GitHub API.
+    permissions:
+      contents: read
+      actions: read
     env:
       VERSION: ${{ needs.check.outputs.version }}
+      SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,21 +117,79 @@ jobs:
           foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
             Copy-Item "$env:WINDIR\System32\$dll" app/build/windows/x64/runner/Release/
           }
+      # The whole pubspec version (1.1.0+3): Flutter writes it as the product
+      # version of salaat.exe, and the installer gets the same.
+      - id: full
+        name: Full version
+        shell: bash
+        run: echo "version=$(sed -n 's/^version:[[:space:]]*\([^[:space:]]*\).*/\1/p' app/pubspec.yaml)" >> "$GITHUB_OUTPUT"
+      - id: unsigned-app
+        name: Upload the program for signing
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-app
+          path: app/build/windows/x64/runner/Release/salaat.exe
+      - name: Sign the program (approve the request in SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed/app
+          parameters: |
+            version: ${{ toJSON(steps.full.outputs.version) }}
+      - name: Use the signed program
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: Copy-Item signed/app/salaat.exe app/build/windows/x64/runner/Release/salaat.exe -Force
       - name: Portable zip
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path dist -Force | Out-Null
-          Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath dist/Salaat-windows-x64.zip
+          Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath dist/Salaat-Windows-x64-Portable.zip
       - name: Installer
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" app/windows/installer/salaat.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "/DAppFullVersion=${{ steps.full.outputs.version }}" app/windows/installer/salaat.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
-          Copy-Item app/build/installer/Salaat-Setup.exe dist/
+      - id: unsigned-installer
+        name: Upload the installer for signing
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: app/build/installer/Salaat-Windows-x64-Installer.exe
+      - name: Sign the installer (approve the request in SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed/installer
+          parameters: |
+            version: ${{ toJSON(steps.full.outputs.version) }}
+      - name: Installer to the release files
+        shell: pwsh
+        run: |
+          $installer = if ($env:SIGN -eq 'true') { 'signed/installer/Salaat-Windows-x64-Installer.exe' } else { 'app/build/installer/Salaat-Windows-x64-Installer.exe' }
+          Copy-Item $installer dist/
       - uses: actions/upload-artifact@v4
         with:
-          name: windows
+          name: release-windows
           path: dist/*
 
   android:
@@ -161,10 +231,10 @@ jobs:
         run: flutter build apk --release
       - run: |
           mkdir -p dist
-          cp app/build/app/outputs/flutter-apk/app-release.apk dist/Salaat-android.apk
+          cp app/build/app/outputs/flutter-apk/app-release.apk dist/Salaat-Android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: android
+          name: release-android
           path: dist/*
 
   linux:
@@ -188,14 +258,54 @@ jobs:
         run: flutter build linux --release
       - run: |
           mkdir -p dist
-          tar -C app/build/linux/x64/release/bundle -czf dist/Salaat-linux-x64.tar.gz .
+          tar -C app/build/linux/x64/release/bundle -czf dist/Salaat-Linux-x64.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
-          name: linux
+          name: release-linux
+          path: dist/*
+
+  macos:
+    needs: check
+    runs-on: macos-latest
+    # The Flutter download on the macOS runner once crawled for two hours and
+    # then timed out (2026-12-06). Each attempt is capped and tried twice, and
+    # the whole job is capped, so a bad day fails within the hour and the
+    # failed job can be re-run from the Actions page.
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - id: flutter
+        uses: subosito/flutter-action@v2
+        timeout-minutes: 25
+        continue-on-error: true
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - name: Flutter, second attempt
+        if: steps.flutter.outcome == 'failure'
+        uses: subosito/flutter-action@v2
+        timeout-minutes: 25
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - run: flutter pub get
+      - name: Build
+        working-directory: app
+        run: flutter build macos --release
+      # Not signed or notarised: macOS asks to confirm the first start
+      # (right-click > Open).
+      - run: |
+          mkdir -p dist
+          ditto -c -k --keepParent app/build/macos/Build/Products/Release/Salaat.app dist/Salaat-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
           path: dist/*
 
   release:
-    needs: [check, windows, android, linux]
+    needs: [check, windows, android, linux, macos]
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.check.outputs.version }}
@@ -203,12 +313,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+      # Only the release files, not the unsigned copies sent for signing.
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: release-*
           merge-multiple: true
       - name: Checksums
-        run: (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+        run: (cd dist && sha256sum * > Salaat-Checksums-SHA256.txt && cat Salaat-Checksums-SHA256.txt)
       - name: Release notes from CHANGELOG.md
         run: |
           awk -v v="$VERSION" '
@@ -220,12 +332,14 @@ jobs:
           cat >> release-notes.md <<'EOF'
 
           ### Downloads
-          - **Windows 10/11:** `Salaat-Setup.exe` (installer) or `Salaat-windows-x64.zip` (portable)
-          - **Android 7 and later:** `Salaat-android.apk`
-          - **Linux (64-bit):** `Salaat-linux-x64.tar.gz`, unpack and run `salaat`
+          - **Windows 10/11 (64-bit):** `Salaat-Windows-x64-Installer.exe` (recommended) or `Salaat-Windows-x64-Portable.zip` (no installation)
+          - **Android 7 and later:** `Salaat-Android.apk`
+          - **Linux (64-bit):** `Salaat-Linux-x64.tar.gz`, unpack and run `salaat`
+          - **macOS 10.15 and later:** `Salaat-macOS.zip`, unzip, then right-click Salaat > Open the first time (not notarised)
           - **In the browser:** https://amin-mashayekhan.github.io/Salaat-Aviny-Prayer-Times/app/
 
-          Checksums are in `SHA256SUMS.txt`. Guide with screenshots: https://amin-mashayekhan.github.io/Salaat-Aviny-Prayer-Times/
+          Checksums are in `Salaat-Checksums-SHA256.txt`. Guide with screenshots: https://amin-mashayekhan.github.io/Salaat-Aviny-Prayer-Times/
+          Code signing policy: https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/blob/main/CODE_SIGNING_POLICY.md
           EOF
       - uses: softprops/action-gh-release@v2
         with:

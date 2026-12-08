@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:owghat_lib/src/core/platform/fakes/fake_audio_output.dart';
 import 'package:owghat_lib/src/core/platform/fakes/fake_place_search.dart';
+import 'package:owghat_lib/src/core/platform/fakes/fake_simple_services.dart';
 import 'package:owghat_lib/src/core/platform/place_search.dart';
+import 'package:owghat_lib/src/core/platform/platform_capabilities.dart';
 import 'package:owghat_lib/src/core/platform/platform_providers.dart';
 import 'package:owghat_lib/src/features/azan/application/azan_playback.dart';
 import 'package:owghat_lib/src/features/locations/data/location_repository.dart';
@@ -521,6 +523,93 @@ void main() {
       await tapKey(tester, 'onboarding-stop');
       expect(fake.stops, 1);
       expect(find.byKey(const Key('onboarding-preview')), findsOneWidget);
+    });
+
+    testWidgets('names the bundled azan and offers to choose a file', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapKey(tester, 'onboarding-next');
+      await tapKey(tester, 'onboarding-next');
+      expect(text(tester, 'onboarding-azan-sound'), 'اذان پیش‌فرض برنامه');
+      expect(find.byKey(const Key('onboarding-choose-azan')), findsOneWidget);
+      expect(find.byKey(const Key('onboarding-bundled-azan')), findsNothing);
+    });
+
+    testWidgets('a chosen file becomes the azan of all five prayers, is '
+        'what the preview plays, and can be given up again', (tester) async {
+      const file = SoundRef.file(r'C:\Sounds\my azan.mp3');
+      final audio = FakeAudioOutput();
+      final harness = await open(
+        tester,
+        overrides: [
+          audioOutputProvider.overrideWithValue(audio),
+          fileDialogsProvider.overrideWithValue(
+            FakeFileDialogs(soundPath: file.value),
+          ),
+        ],
+      );
+      await tapKey(tester, 'onboarding-next');
+      await tapKey(tester, 'onboarding-next');
+      final before = harness.current.azan;
+
+      await tapKey(tester, 'onboarding-choose-azan');
+      final chosen = harness.current.azan;
+      expect(chosen.perPrayer.keys, AzanSettings.azanPrayers);
+      for (final prayer in AzanSettings.azanPrayers) {
+        expect(chosen.perPrayer[prayer]!.sound, file);
+        // Only the sound changes.
+        expect(
+          chosen.perPrayer[prayer]!.enabled,
+          before.perPrayer[prayer]!.enabled,
+        );
+        expect(
+          chosen.perPrayer[prayer]!.volume,
+          before.perPrayer[prayer]!.volume,
+        );
+      }
+      expect(text(tester, 'onboarding-azan-sound'), contains('my azan.mp3'));
+      expect(harness.current.onboardingCompleted, isFalse);
+
+      await tapKey(tester, 'onboarding-preview');
+      expect(audio.plays.single.sound, file);
+
+      // Going back to the bundled azan stops the preview of the file.
+      await tapKey(tester, 'onboarding-bundled-azan');
+      expect(audio.stopCount, 1);
+      expect(harness.current.azan.sharedSound, SoundRef.defaultAzan);
+      expect(find.byKey(const Key('onboarding-bundled-azan')), findsNothing);
+      await tapKey(tester, 'onboarding-preview');
+      expect(audio.plays.last.sound, SoundRef.defaultAzan);
+    });
+
+    testWidgets('a cancelled file dialog changes nothing', (tester) async {
+      final harness = await open(
+        tester,
+        overrides: [fileDialogsProvider.overrideWithValue(FakeFileDialogs())],
+      );
+      await tapKey(tester, 'onboarding-next');
+      await tapKey(tester, 'onboarding-next');
+      await tapKey(tester, 'onboarding-choose-azan');
+      expect(harness.current.azan.sharedSound, SoundRef.defaultAzan);
+      expect(find.byKey(const Key('onboarding-bundled-azan')), findsNothing);
+    });
+
+    testWidgets('no file button where the app cannot read files', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        overrides: [
+          platformCapabilitiesProvider.overrideWithValue(
+            PlatformCapabilities.web,
+          ),
+        ],
+      );
+      await tapKey(tester, 'onboarding-next');
+      await tapKey(tester, 'onboarding-next');
+      expect(find.byKey(const Key('onboarding-preview')), findsOneWidget);
+      expect(find.byKey(const Key('onboarding-choose-azan')), findsNothing);
     });
 
     testWidgets('the start-with-Windows switch writes its setting', (

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "installer": the Inno Setup installer,
+     built from the already signed salaat.exe and uploaded alone by the release
+     workflow (.github/workflows/release.yml). Keep identical to the
+     configuration in SignPath. See CODE_SIGNING_POLICY.md. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="Salaat-Windows-x64-Installer.exe" product-name="Salaat" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

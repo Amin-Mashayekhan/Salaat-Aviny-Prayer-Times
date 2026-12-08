@@ -7,8 +7,10 @@ import 'package:owghat_lib/src/features/settings/application/settings_actions.da
 import 'package:owghat_lib/src/features/settings/application/settings_controller.dart';
 import 'package:owghat_lib/src/features/settings/domain/app_settings.dart';
 import 'package:owghat_lib/src/features/settings/presentation/setting_widgets.dart';
+import 'package:prayer_core/prayer_core.dart';
 
-/// Section 4: minutes before each azan (0 = off) and the soft chime.
+/// Section 4: minutes before each azan, and before the alerts of sunrise,
+/// sunset and Islamic midnight (0 = off), and the soft chime.
 class RemindersSection extends ConsumerWidget {
   /// Creates the section.
   const RemindersSection({super.key});
@@ -20,6 +22,35 @@ class RemindersSection extends ConsumerWidget {
     final controller = ref.read(settingsProvider.notifier);
     final fmt = ref.watch(formatterProvider);
 
+    // One row: the lead time before a prayer, or before one of the three
+    // times that have an alert.
+    Widget row(Prayer time) {
+      final minutes = reminders.minutesFor(time);
+      final title = l10n.settingsRemTitle(time.label(l10n));
+      final String summary;
+      if (minutes == 0) {
+        summary = l10n.settingsOff;
+      } else if (time.hasAzan) {
+        summary = l10n.settingsRemSummary(fmt.formatNumber(minutes));
+      } else {
+        summary = l10n.settingsRemSummaryAlert(fmt.formatNumber(minutes));
+      }
+      return SettingRow(
+        key: Key('set-reminder-row-${time.name}'),
+        title: title,
+        description: summary,
+        control: IntStepper(
+          keyPrefix: 'set-reminder-${time.name}',
+          semanticsLabel: title,
+          value: minutes,
+          min: 0,
+          max: ReminderSettings.maxMinutes,
+          format: fmt.formatNumber,
+          onChanged: (value) => controller.setReminderMinutes(time, value),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -28,27 +59,16 @@ class RemindersSection extends ConsumerWidget {
             fmt.formatNumber(ReminderSettings.maxMinutes),
           ),
           children: [
-            for (final prayer in AzanSettings.azanPrayers)
-              SettingRow(
-                key: Key('set-reminder-row-${prayer.name}'),
-                title: l10n.settingsRemTitle(prayer.label(l10n)),
-                description: (reminders.minutesBefore[prayer] ?? 0) == 0
-                    ? l10n.settingsOff
-                    : l10n.settingsRemSummary(
-                        fmt.formatNumber(reminders.minutesBefore[prayer]!),
-                      ),
-                control: IntStepper(
-                  keyPrefix: 'set-reminder-${prayer.name}',
-                  semanticsLabel: l10n.settingsRemTitle(prayer.label(l10n)),
-                  value: reminders.minutesBefore[prayer] ?? 0,
-                  min: 0,
-                  max: ReminderSettings.maxMinutes,
-                  format: fmt.formatNumber,
-                  onChanged: (minutes) =>
-                      controller.setReminderMinutes(prayer, minutes),
-                ),
-              ),
+            for (final prayer in AzanSettings.azanPrayers) row(prayer),
             InfoNote(l10n.settingsRemIndependent),
+          ],
+        ),
+        SettingsGroup(
+          key: const Key('set-reminder-alerts'),
+          title: l10n.settingsAlertsTitle,
+          children: [
+            for (final time in AzanSettings.alertTimes) row(time),
+            InfoNote(l10n.settingsRemAlertNote),
           ],
         ),
         SettingsGroup(

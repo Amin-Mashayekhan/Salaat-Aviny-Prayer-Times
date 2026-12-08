@@ -564,7 +564,7 @@ void main() {
       rig.dialogs.soundPath = r'C:\Users\me\Music\wake up.mp3';
       final harness = await open(tester, rig: rig);
       await tapKey(tester, 'wake-add');
-      expect(text(tester, 'wake-ed-sound-name'), 'صدای پیش‌فرض اذان');
+      expect(text(tester, 'wake-ed-sound-name'), 'نوای پیش‌فرض');
       expect(find.byKey(const Key('wake-ed-default')), findsNothing);
 
       await tapKey(tester, 'wake-ed-pick');
@@ -593,7 +593,7 @@ void main() {
       await tapKey(tester, 'wake-add');
       await tapKey(tester, 'wake-ed-pick');
       await tapKey(tester, 'wake-ed-default');
-      expect(text(tester, 'wake-ed-sound-name'), 'صدای پیش‌فرض اذان');
+      expect(text(tester, 'wake-ed-sound-name'), 'نوای پیش‌فرض');
       await tapKey(tester, 'wake-ed-sound-switch');
       expect(find.byKey(const Key('wake-ed-sound-name')), findsNothing);
       expect(find.byKey(const Key('wake-ed-volume')), findsNothing);
@@ -601,12 +601,27 @@ void main() {
       expect(harness.current.wakeAlarms.single.playSound, isFalse);
     });
 
+    wakeTest('the preview of a missing file plays the melody, as the alarm '
+        'would, never the azan', (tester) async {
+      final rig = _Rig();
+      rig.dialogs.soundPath = r'C:\gone\wake.mp3';
+      rig.audio.failing.add(const SoundRef.file(r'C:\gone\wake.mp3'));
+      await open(tester, rig: rig);
+      await tapKey(tester, 'wake-add');
+      await tapKey(tester, 'wake-ed-pick');
+      await tapKey(tester, 'wake-ed-preview');
+      expect(rig.audio.plays.map((p) => p.sound), [
+        const SoundRef.file(r'C:\gone\wake.mp3'),
+        SoundRef.melody,
+      ]);
+    });
+
     wakeTest('a cancelled file dialog keeps the sound', (tester) async {
       final rig = _Rig();
       await open(tester, rig: rig);
       await tapKey(tester, 'wake-add');
       await tapKey(tester, 'wake-ed-pick');
-      expect(text(tester, 'wake-ed-sound-name'), 'صدای پیش‌فرض اذان');
+      expect(text(tester, 'wake-ed-sound-name'), 'نوای پیش‌فرض');
     });
 
     wakeTest('the volume is saved', (tester) async {

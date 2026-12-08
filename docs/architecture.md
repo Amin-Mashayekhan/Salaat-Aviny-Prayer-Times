@@ -268,8 +268,9 @@ checklist, not by automated tests.
 - Background failures (audio device, missing sound file, notification, wake request) are logged, shown as a
   non-modal notice where useful, and never stop the schedule engine. `ScheduleDispatcher` implementations
   must not throw for ordinary failures.
-- A sound that cannot be played falls back to the bundled default azan; if that fails too, the failure is
-  reported and the engine continues.
+- An azan sound that cannot be played falls back to the bundled azan recording, and that to the bundled
+  melody (a wake-up alarm falls back to the melody); if nothing can be played, the failure is reported
+  and the engine continues.
 - Errors reaching `FlutterError.onError` or `PlatformDispatcher.onError` go to the log file.
 
 ## Testing

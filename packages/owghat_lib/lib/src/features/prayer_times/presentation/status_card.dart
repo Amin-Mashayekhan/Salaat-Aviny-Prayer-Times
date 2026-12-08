@@ -32,6 +32,7 @@ class StatusCard extends ConsumerWidget {
     final now = ref.watch(nowProvider);
     final reminders = summarizeReminders(
       ref.watch(settingsProvider.select((s) => s.reminders)),
+      alertsOn: azan.enabledAlerts,
     );
     final qibla = ref.watch(qiblaSummaryProvider);
     final destinations = ref.read(destinationProvider.notifier);

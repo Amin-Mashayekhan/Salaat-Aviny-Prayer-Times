@@ -17,6 +17,36 @@
   };
   var HERO = { en: 'home-en', fa: 'home-fa', ar: 'home-ar' };
 
+  // Release file names. Releases up to 1.1.0 used the older names on the
+  // right; the page links to whichever name the latest release has.
+  var OLD_NAMES = {
+    'Salaat-Windows-x64-Installer.exe': 'Salaat-Setup.exe',
+    'Salaat-Windows-x64-Portable.zip': 'Salaat-windows-x64.zip',
+    'Salaat-Android.apk': 'Salaat-android.apk',
+    'Salaat-Linux-x64.tar.gz': 'Salaat-linux-x64.tar.gz',
+    'Salaat-macOS.zip': 'Salaat-macos.zip',
+    'Salaat-Checksums-SHA256.txt': 'SHA256SUMS.txt'
+  };
+  // The file the big button offers on each system, with its label keys.
+  var OFFER = {
+    windows: { file: 'Salaat-Windows-x64-Installer.exe', label: 'hero.download', sub: 'hero.sub' },
+    android: { file: 'Salaat-Android.apk', label: 'hero.downloadAndroid', sub: 'hero.subAndroid' },
+    mac: { file: 'Salaat-macOS.zip', label: 'hero.downloadMac', sub: 'hero.subMac' },
+    linux: { file: 'Salaat-Linux-x64.tar.gz', label: 'hero.downloadLinux', sub: 'hero.subLinux' }
+  };
+  var assetNames = null; // names in the latest release, once known
+  var offered = null;    // the OFFER entry the big button shows
+
+  // The name to link to: the new name, or the old one when only that exists.
+  function fileName(name) {
+    if (assetNames && assetNames.indexOf(name) < 0 && OLD_NAMES[name] &&
+        assetNames.indexOf(OLD_NAMES[name]) >= 0) return OLD_NAMES[name];
+    return name;
+  }
+  function hasFile(name) {
+    return !!assetNames && assetNames.indexOf(fileName(name)) >= 0;
+  }
+
   function safeGet(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
   }
@@ -96,25 +126,47 @@
     document.getElementById('hero-image').alt = t('cap.home');
     renderGallery();
     showVersion(window.__latest || null);
+    showOffer();
+    showFileNames();
+  }
+
+  // Every file name shown in <code> and every download link follow fileName().
+  function showFileNames() {
+    var codes = document.querySelectorAll('code');
+    for (var i = 0; i < codes.length; i++) {
+      var shown = codes[i].getAttribute('data-file') || codes[i].textContent;
+      if (!OLD_NAMES[shown]) continue;
+      codes[i].setAttribute('data-file', shown);
+      codes[i].textContent = fileName(shown);
+    }
+    var links = document.querySelectorAll('[data-asset]');
+    for (var j = 0; j < links.length; j++) {
+      links[j].href = DOWNLOAD + fileName(links[j].getAttribute('data-asset'));
+    }
+  }
+
+  function showOffer() {
+    var main = document.getElementById('main-download');
+    if (!offered) {
+      // No file for this system (yet): point at the table, where its row is highlighted.
+      main.href = '#download';
+      document.getElementById('os-note').hidden = false;
+      return;
+    }
+    main.href = DOWNLOAD + fileName(offered.file);
+    document.getElementById('main-download-label').textContent = t(offered.label);
+    document.getElementById('main-download-sub').textContent = t(offered.sub);
+    document.getElementById('os-note').hidden = true;
   }
 
   function wireDownloads() {
-    var links = document.querySelectorAll('[data-asset]');
-    for (var i = 0; i < links.length; i++) {
-      links[i].href = DOWNLOAD + links[i].getAttribute('data-asset');
-    }
-    var main = document.getElementById('main-download');
     var rows = document.querySelectorAll('tbody tr');
     for (var r = 0; r < rows.length; r++) {
       if (rows[r].className.indexOf('os-' + os) >= 0) rows[r].className += ' me';
     }
-    if (os === 'windows') {
-      main.href = DOWNLOAD + 'Salaat-Setup.exe';
-    } else {
-      // Other systems: point at the table, where their row is highlighted.
-      main.href = '#download';
-      document.getElementById('os-note').hidden = false;
-    }
+    // Windows is offered before the release list arrives (it is in every
+    // release); the other systems once the list shows their file.
+    if (os === 'windows') offered = OFFER.windows;
   }
 
   function showVersion(release) {
@@ -129,24 +181,16 @@
   // Rows whose file is not in the latest release say "not available yet"
   // instead of offering a link that would fail.
   function markMissing(release) {
-    var names = (release.assets || []).map(function (a) { return a.name; });
     var rows = document.querySelectorAll('tr[data-needs]');
     for (var i = 0; i < rows.length; i++) {
-      var missing = names.indexOf(rows[i].getAttribute('data-needs')) < 0;
-      rows[i].classList.toggle('missing', missing);
+      rows[i].classList.toggle('missing', !hasFile(rows[i].getAttribute('data-needs')));
     }
   }
 
-  // On an Android phone the big button offers the APK, once a release has it.
-  function offerAndroid(release) {
-    if (os !== 'android') return;
-    var has = (release.assets || []).some(function (a) { return a.name === 'Salaat-android.apk'; });
-    if (!has) return;
-    var main = document.getElementById('main-download');
-    main.href = DOWNLOAD + 'Salaat-android.apk';
-    document.getElementById('main-download-label').textContent = t('hero.downloadAndroid');
-    document.getElementById('main-download-sub').textContent = t('hero.subAndroid');
-    document.getElementById('os-note').hidden = true;
+  // The big button offers this system's file once the latest release has it.
+  function offerForSystem() {
+    var entry = OFFER[os];
+    offered = entry && hasFile(entry.file) ? entry : null;
   }
 
   function loadVersion() {
@@ -156,9 +200,12 @@
       .then(function (release) {
         if (release && release.tag_name) {
           window.__latest = release;
+          assetNames = (release.assets || []).map(function (a) { return a.name; });
           showVersion(release);
           markMissing(release);
-          offerAndroid(release);
+          offerForSystem();
+          showOffer();
+          showFileNames();
         }
       })
       .catch(function () { /* offline or rate limited: keep the default line */ });

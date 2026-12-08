@@ -32,4 +32,11 @@ enum Prayer {
     fajr || dhuhr || asr || maghrib || isha => true,
     _ => false,
   };
+
+  /// Whether this is a time without an azan that can have an alert of its
+  /// own: sunrise, sunset and Islamic midnight.
+  bool get hasAlert => switch (this) {
+    sunrise || sunset || midnight => true,
+    _ => false,
+  };
 }

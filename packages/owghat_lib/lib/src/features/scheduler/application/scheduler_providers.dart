@@ -41,7 +41,8 @@ final alarmOccurrencesProvider = Provider<List<AlarmOccurrence>>(
 /// Local time of day, in seconds, at which a day-rollover marker fires.
 const Duration rolloverOffset = Duration(seconds: 5);
 
-/// Builds the events of today and tomorrow from the current settings.
+/// Builds the events of today and tomorrow from the current settings, with
+/// the times of yesterday that fall in today (see [instantsCarriedInto]).
 ///
 /// Only reads state; it never writes settings.
 List<ScheduledEvent> buildScheduleEvents(Ref ref) {
@@ -66,6 +67,14 @@ List<ScheduledEvent> buildScheduleEvents(Ref ref) {
       ),
   };
 
+  final yesterday = computePrayerDay(
+    date: today.addDays(-1),
+    location: location,
+    calculation: settings.calculation,
+    resolver: resolver,
+  );
+  final carried = instantsCarriedInto(days[today]!, dayBefore: yesterday);
+
   final rollovers = <CivilDate, DateTime>{};
   for (final date in [today.addDays(1), today.addDays(2)]) {
     final offset = resolver.offsetFor(
@@ -78,10 +87,12 @@ List<ScheduledEvent> buildScheduleEvents(Ref ref) {
 
   return const ScheduleBuilder().build(
     instantsByDate: {
+      if (carried.isNotEmpty) yesterday.date: carried,
       for (final entry in days.entries) entry.key: entry.value.instants,
     },
     azanEnabled: settings.azan.enabledPrayers,
-    reminderMinutes: settings.reminders.minutesBefore,
+    alertEnabled: settings.azan.enabledAlerts,
+    reminderMinutes: settings.reminders.allMinutes,
     alarms: ref.read(alarmOccurrencesProvider),
     rolloverByDate: rollovers,
   );

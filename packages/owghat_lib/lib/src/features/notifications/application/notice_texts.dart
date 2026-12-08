@@ -93,6 +93,30 @@ class NoticeTexts {
     ],
   );
 
+  /// The tag of the toast of an alert (see [timeAlert]).
+  static const String timeAlertTag = 'time-alert';
+
+  /// Toast for the alert of a time without an azan: sunrise, sunset or
+  /// Islamic midnight. [withStop] adds the Stop button (only while its
+  /// sound really plays).
+  NotificationSpec timeAlert({
+    required Prayer prayer,
+    required String place,
+    required String time,
+    required bool withStop,
+  }) => NotificationSpec(
+    tag: timeAlertTag,
+    title: prayerName(prayer),
+    body: l10n.notifAzanBody(place, time),
+    buttons: [
+      if (withStop)
+        NotificationButton(
+          kind: NotificationActionKind.stop,
+          label: l10n.notifStopAction,
+        ),
+    ],
+  );
+
   /// Quiet toast `10 minutes to Maghrib`.
   NotificationSpec reminder({
     required Prayer prayer,
@@ -125,6 +149,21 @@ class NoticeTexts {
     tag: 'audio-problem',
     title: l10n.appName,
     body: l10n.notifAzanFailed,
+  );
+
+  /// Notice that the sound chosen for an alert was missing and the default
+  /// played.
+  NotificationSpec alertSoundFallback() => NotificationSpec(
+    tag: 'audio-problem',
+    title: l10n.appName,
+    body: l10n.notifAlertSoundFallback,
+  );
+
+  /// Notice that the sound of an alert could not be played at all.
+  NotificationSpec alertFailed() => NotificationSpec(
+    tag: 'audio-problem',
+    title: l10n.appName,
+    body: l10n.notifAlertFailed,
   );
 
   /// The one-time hint shown the first time the window hides to the tray.

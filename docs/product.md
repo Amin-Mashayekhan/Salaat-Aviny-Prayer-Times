@@ -60,11 +60,17 @@ the defaults of the chosen method. A live preview shows the effect.
 ### Azan and reminders
 
 - Per prayer (Fajr, Dhuhr, Asr, Maghrib, Isha): on or off (Fajr, Dhuhr and Maghrib are on by default),
-  sound (the bundled default or any audio file you choose) and volume; a master switch and volume, an
+  sound (the bundled azan recording or any audio file you choose) and volume; a master switch and volume, an
   optional fade-in, preview and stop.
 - Reminders 0 to 60 minutes before the azan (10 by default for the prayers with an azan), as a
   notification that does not take focus, with an optional soft chime. Reminders and the azan are
   independent.
+- Sunrise, sunset and Islamic midnight have no azan; each can have an alert with the same settings: on
+  or off (off by default), sound (the bundled melody or any audio file you choose), volume, preview, and
+  a reminder 0 to 60 minutes before it. At that time the sound plays and a notification is shown. The
+  alerts do not follow the master azan switch; the mute and the master volume apply to them. An alert
+  never interrupts an azan that is sounding or a wake-up alarm that is ringing; then only its
+  notification comes.
 - Mute: until the next azan, for one hour, for 24 hours or until you turn it back on, from Home or the tray.
 - The engine survives sleep, resume and clock changes; an azan that is due while the PC slept is played
   late only within a short window, otherwise a "was not played" notice appears.
@@ -106,8 +112,8 @@ launch brings the first window forward), keyboard shortcuts (Ctrl+1 to Ctrl+6, C
 ### First run
 
 Three skippable steps: language; city (the offline Iranian list with province chips and search, or an
-online search of any city in the world); azan preview and the start-with-Windows choice. Every setting has
-a sensible default.
+online search of any city in the world); the azan (listen to the bundled recording, or choose your own
+file for all five prayers) and the start-with-Windows choice. Every setting has a sensible default.
 
 ### Settings
 

@@ -6,10 +6,35 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A real azan: the default azan of every prayer is now a recording instead of the short melody. If
+  you never chose a sound of your own, you hear it from this version on.
+- The first-run page has a "Choose your own azan" button (on Windows, Linux and macOS): the file you
+  pick becomes the azan of all five prayers, and you can still change each prayer in the settings.
+- Alerts for sunrise, sunset and Islamic midnight. Each has what an azan has: its own switch, sound
+  (the melody, or a file of yours), volume and preview in Settings > Azan, and a reminder some minutes
+  before it in Settings > Reminders. All three are off until you turn them on. The quick mute silences
+  them; the master azan switch does not.
+
 ### Changed
-- The macOS and iOS apps are no longer built by GitHub Actions, and releases after 1.1.0 carry no
-  `Salaat-macos.zip`. The macOS and iOS projects stay in the repository; on a Mac they still build
-  with `flutter build macos` and `flutter build ios`. On macOS and iPhone, use the web version.
+- Wake-up alarms keep the melody as their default sound, now named "Default melody". If the azan
+  recording cannot be played, the melody plays instead of silence.
+- Clearer names for the release files: `Salaat-Windows-x64-Installer.exe` (was `Salaat-Setup.exe`),
+  `Salaat-Windows-x64-Portable.zip` (was `Salaat-windows-x64.zip`), `Salaat-Android.apk`,
+  `Salaat-Linux-x64.tar.gz`, `Salaat-macOS.zip` and `Salaat-Checksums-SHA256.txt` (was `SHA256SUMS.txt`).
+  An installed app still updates in place.
+- The download page uses the Vazirmatn font, and its texts now list every system that has a version.
+- The macOS app is still built for every release, but no longer on every push, and the iOS app is no
+  longer built by GitHub Actions. The iOS project stays in the repository.
+- Preparation for signing the Windows files through SignPath Foundation: a
+  [code signing policy](CODE_SIGNING_POLICY.md), the installer now carries the product name `Salaat`
+  and the full version, and the release workflow signs the program and the installer once the
+  project is accepted (until then nothing changes and the files stay unsigned).
+
+### Fixed
+- A time that falls after 24:00 of its own day (Islamic midnight with the methods that count to
+  sunrise, or Isha far north) was dropped from the schedule when the day changed, so an azan at such
+  a time did not sound. It is kept now.
 
 ## [1.1.0] - 2026-11-13
 

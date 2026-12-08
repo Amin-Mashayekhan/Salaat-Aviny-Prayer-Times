@@ -54,6 +54,42 @@ void main() {
       );
     });
 
+    test('a time without an azan gets an alert only when its alert is on, '
+        'and a reminder like an azan', () {
+      final events = builder.build(
+        instantsByDate: {day: instantsOf(day, base)},
+        azanEnabled: {Prayer.maghrib},
+        alertEnabled: {
+          Prayer.sunrise,
+          Prayer.sunset,
+          Prayer.imsak,
+          Prayer.fajr,
+        },
+        reminderMinutes: {Prayer.sunset: 15, Prayer.sunrise: 0},
+      );
+      // Imsak has no alert and Fajr is a prayer: neither becomes an alert.
+      expect(events.map((e) => e.id), [
+        'timeAlert:sunrise:2026-11-11',
+        'reminder:sunset:2026-11-11',
+        'timeAlert:sunset:2026-11-11',
+        'azan:maghrib:2026-11-11',
+      ]);
+      expect(events[1].relatedInstantUtc, events[2].instantUtc);
+      expect(
+        events[2].instantUtc.difference(events[1].instantUtc),
+        const Duration(minutes: 15),
+      );
+    });
+
+    test('no alert without the switch', () {
+      final events = builder.build(
+        instantsByDate: {day: instantsOf(day, base)},
+        azanEnabled: const {},
+        reminderMinutes: {Prayer.sunrise: 10},
+      );
+      expect(events, isEmpty);
+    });
+
     test('zero minutes means no reminder', () {
       final events = builder.build(
         instantsByDate: {day: instantsOf(day, base)},
@@ -203,6 +239,27 @@ void main() {
       );
     });
 
+    test('an alert sounds up to three minutes late, then is dropped '
+        'without a "missed" notice', () {
+      final alert = ScheduledEvent(
+        kind: EventKind.timeAlert,
+        instantUtc: azanAt,
+        date: day,
+        prayer: Prayer.sunrise,
+      );
+      CatchUpDecision late(Duration by) =>
+          policy.decide(alert, azanAt.add(by), {});
+      expect(late(const Duration(seconds: -1)), CatchUpDecision.notYetDue);
+      expect(late(Duration.zero), CatchUpDecision.fire);
+      expect(late(const Duration(minutes: 3)), CatchUpDecision.fireLate);
+      expect(late(const Duration(minutes: 4)), CatchUpDecision.drop);
+      expect(late(const Duration(days: 1)), CatchUpDecision.drop);
+      expect(
+        policy.decide(alert, azanAt, {alert.id}),
+        CatchUpDecision.alreadyHandled,
+      );
+    });
+
     test('the day rollover always fires when due', () {
       final rollover = ScheduledEvent(
         kind: EventKind.dayRollover,
@@ -225,6 +282,31 @@ void main() {
       date: day,
       prayer: prayer,
     );
+
+    test('an alert due with an azan leaves the azan alone, and an earlier '
+        'alert is not turned into a missed azan', () {
+      ScheduledEvent alertOf(Prayer time, DateTime at) => ScheduledEvent(
+        kind: EventKind.timeAlert,
+        instantUtc: at,
+        date: day,
+        prayer: time,
+      );
+      final at = DateTime.utc(2026, 11, 11, 13, 50);
+      final maghrib = azanOf(Prayer.maghrib, at);
+      final sunset = alertOf(Prayer.sunset, at);
+      final decisions = policy.decideAll([maghrib, sunset], at, {});
+      expect(decisions[maghrib.id], CatchUpDecision.fire);
+      expect(decisions[sunset.id], CatchUpDecision.fire);
+
+      // Two minutes on, both are a little late: both still go.
+      final later = policy.decideAll(
+        [alertOf(Prayer.sunset, at), maghrib],
+        at.add(const Duration(minutes: 2)),
+        {},
+      );
+      expect(later[sunset.id], CatchUpDecision.fireLate);
+      expect(later[maghrib.id], CatchUpDecision.fireLate);
+    });
 
     test('of several playable azans only the most recent plays', () {
       final fajr = azanOf(Prayer.fajr, DateTime.utc(2026, 11, 11, 1, 40));

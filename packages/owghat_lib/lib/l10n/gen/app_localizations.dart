@@ -203,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSoundNote.
   ///
   /// In fa, this message translates to:
-  /// **'صداهای همراه برنامه (اذان پیش‌فرض و زنگ یادآوری) نمونه‌هایی ساده و ساختگی‌اند، ضبط هیچ مؤذنی نیستند و با مجوز CC0 منتشر شده‌اند. صدای اذان دلخواه خود را از بخش تنظیمات انتخاب کنید.'**
+  /// **'اذان پیش‌فرض برنامه یک اذان ضبط‌شده است. نوای بیدارباش و زنگ یادآوری صداهایی ساده و ساختگی‌اند که با مجوز CC0 منتشر شده‌اند. اذان دلخواه خود را می‌توانید از بخش تنظیمات انتخاب کنید.'**
   String get aboutSoundNote;
 
   /// No description provided for @aboutTagline.
@@ -565,6 +565,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'رونوشت انجام نشد.'**
   String get diagCopyFailed;
+
+  /// No description provided for @diagEventAlert.
+  ///
+  /// In fa, this message translates to:
+  /// **'هشدار {time}'**
+  String diagEventAlert(String time);
 
   /// No description provided for @diagEventAzan.
   ///
@@ -1052,6 +1058,18 @@ abstract class AppLocalizations {
   /// **'بیدارباش'**
   String get navWakeUp;
 
+  /// No description provided for @notifAlertFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'پخش صدای هشدار ممکن نشد.'**
+  String get notifAlertFailed;
+
+  /// No description provided for @notifAlertSoundFallback.
+  ///
+  /// In fa, this message translates to:
+  /// **'فایل صدای هشدار پیدا نشد؛ صدای پیش‌فرض پخش شد.'**
+  String get notifAlertSoundFallback;
+
   /// No description provided for @notifAzanBody.
   ///
   /// In fa, this message translates to:
@@ -1141,6 +1159,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'قبلی'**
   String get onboardingBack;
+
+  /// No description provided for @onboardingChooseAzan.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتخاب اذان دلخواه…'**
+  String get onboardingChooseAzan;
 
   /// No description provided for @onboardingCityBody.
   ///
@@ -1867,6 +1891,30 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'نسخه، مجوزها و صفحه‌ی عیب‌یابی در این بخش نمایش داده می‌شود.'**
   String get settingsAboutPlaceholder;
+
+  /// No description provided for @settingsAlertSwitch.
+  ///
+  /// In fa, this message translates to:
+  /// **'هشدار {time}'**
+  String settingsAlertSwitch(String time);
+
+  /// No description provided for @settingsAlertVolume.
+  ///
+  /// In fa, this message translates to:
+  /// **'بلندی این هشدار'**
+  String get settingsAlertVolume;
+
+  /// No description provided for @settingsAlertsHelp.
+  ///
+  /// In fa, this message translates to:
+  /// **'این وقت‌ها اذان ندارند. اگر هشدار روشن باشد، سرِ همان وقت صدای آن پخش می‌شود و اعلانی می‌آید. «بی‌صدا» و بلندی کلی روی هشدارها هم اثر دارد، اما کلید اصلی اذان بر آن‌ها اثری ندارد.'**
+  String get settingsAlertsHelp;
+
+  /// No description provided for @settingsAlertsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'طلوع، غروب و نیمه‌شب شرعی'**
+  String get settingsAlertsTitle;
 
   /// No description provided for @settingsAppAutostart.
   ///
@@ -2738,6 +2786,12 @@ abstract class AppLocalizations {
   /// **'{value}٪'**
   String settingsPercent(String value);
 
+  /// No description provided for @settingsRemAlertNote.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادآوری فقط وقتی می‌آید که اذان یا هشدارِ همان وقت روشن باشد.'**
+  String get settingsRemAlertNote;
+
   /// No description provided for @settingsRemChime.
   ///
   /// In fa, this message translates to:
@@ -2773,6 +2827,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'{minutes} دقیقه پیش از اذان'**
   String settingsRemSummary(String minutes);
+
+  /// No description provided for @settingsRemSummaryAlert.
+  ///
+  /// In fa, this message translates to:
+  /// **'{minutes} دقیقه پیش از آن'**
+  String settingsRemSummaryAlert(String minutes);
 
   /// No description provided for @settingsRemTitle.
   ///
@@ -3260,6 +3320,12 @@ abstract class AppLocalizations {
   /// **'نمایش پنجره'**
   String get trayMenuShow;
 
+  /// No description provided for @trayMenuStopAlert.
+  ///
+  /// In fa, this message translates to:
+  /// **'توقف هشدار'**
+  String get trayMenuStopAlert;
+
   /// No description provided for @trayMenuStopAzan.
   ///
   /// In fa, this message translates to:
@@ -3743,7 +3809,7 @@ abstract class AppLocalizations {
   /// No description provided for @wakeSoundDefault.
   ///
   /// In fa, this message translates to:
-  /// **'صدای پیش‌فرض اذان'**
+  /// **'نوای پیش‌فرض'**
   String get wakeSoundDefault;
 
   /// No description provided for @wakeSoundFile.

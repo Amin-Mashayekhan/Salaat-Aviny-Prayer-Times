@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:owghat_lib/src/core/platform/platform_providers.dart';
 import 'package:owghat_lib/src/features/azan/application/azan_playback.dart';
 import 'package:owghat_lib/src/features/clock/application/clock_providers.dart';
 import 'package:owghat_lib/src/features/locations/application/location_providers.dart';
@@ -17,16 +18,18 @@ import 'package:owghat_lib/src/features/settings/domain/sound_ref.dart';
 /// Number of steps of the first-run flow: language, city, azan.
 const int onboardingStepCount = 3;
 
-/// Plays the bundled azan for the third step through the shared azan player,
-/// so `azanPlaybackProvider` reports `playing` and the button turns into
-/// "stop".
+/// Plays the azan of the third step (the bundled recording, or the file the
+/// user chose there) through the shared azan player, so
+/// `azanPlaybackProvider` reports `playing` and the button turns into "stop".
 ///
 /// This used to be a no-op that the platform layer was supposed to override;
 /// nobody did, so the button did nothing. It now works by default and tests
 /// can still override it.
 final onboardingPreviewProvider = Provider<Future<void> Function()>(
   (ref) => () async {
-    await ref.read(azanPlaybackProvider.notifier).preview(SoundRef.defaultAzan);
+    final sound =
+        ref.read(settingsProvider).azan.sharedSound ?? SoundRef.defaultAzan;
+    await ref.read(azanPlaybackProvider.notifier).preview(sound);
   },
 );
 
@@ -131,6 +134,23 @@ class OnboardingController extends Notifier<OnboardingState> {
     );
     if (location == null) return false;
     return controller.addLocation(location) == null;
+  }
+
+  /// Opens the file dialog and, if the user chose a sound, makes it the azan
+  /// of all five prayers. A preview that is playing stops, so the next one
+  /// plays the new sound.
+  Future<void> chooseAzanFile() async {
+    final path = await ref.read(fileDialogsProvider).pickSoundFile();
+    if (path == null || path.isEmpty) return;
+    await _setAzanSound(SoundRef.file(path));
+  }
+
+  /// Goes back to the bundled azan for all five prayers.
+  Future<void> useBundledAzan() => _setAzanSound(SoundRef.defaultAzan);
+
+  Future<void> _setAzanSound(SoundRef sound) async {
+    await ref.read(azanPlaybackProvider.notifier).stop();
+    ref.read(settingsProvider.notifier).setAzanSound(sound);
   }
 
   /// Ends the flow (also used by "skip": every default stays). On phones the

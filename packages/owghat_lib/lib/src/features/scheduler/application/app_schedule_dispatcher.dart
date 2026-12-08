@@ -14,9 +14,9 @@ import 'package:owghat_lib/src/features/scheduler/domain/event_dispatcher.dart';
 import 'package:owghat_lib/src/features/settings/application/settings_controller.dart';
 import 'package:prayer_core/prayer_core.dart';
 
-/// Carries out scheduled events for the real app: plays the azan, shows the
-/// toasts and the reminder chime, and hands wake-up alarms to the wake-up
-/// feature.
+/// Carries out scheduled events for the real app: plays the azan and the
+/// alerts of sunrise, sunset and Islamic midnight, shows the toasts and the
+/// reminder chime, and hands wake-up alarms to the wake-up feature.
 ///
 /// Nothing escapes [dispatch]: every step is guarded, a failing audio device
 /// still leaves the toast, and a failing toast never blocks the sound.
@@ -44,6 +44,8 @@ class AppScheduleDispatcher implements ScheduleDispatcher {
       switch (event.kind) {
         case EventKind.azan:
           if (!osShowsNotices) await _azan(event, decision);
+        case EventKind.timeAlert:
+          if (!osShowsNotices) await _timeAlert(event, decision);
         case EventKind.reminder:
           if (!osShowsNotices) await _reminder(event, decision);
         case EventKind.wakeAlarm:
@@ -107,6 +109,58 @@ class AppScheduleDispatcher implements ScheduleDispatcher {
     }
   }
 
+  /// The alert of sunrise, sunset or Islamic midnight: its sound and a
+  /// toast. It is silent while the azan is muted, and it never cuts an azan
+  /// that is sounding (where Maghrib is at sunset both are due together) or
+  /// a wake-up alarm that is ringing.
+  Future<void> _timeAlert(
+    ScheduledEvent event,
+    CatchUpDecision decision,
+  ) async {
+    final time = event.prayer;
+    if (time == null || !_plays(decision)) return;
+    final settings = _ref.read(settingsProvider);
+    final azan = settings.azan;
+    if (!azan.alertOf(time).enabled) return;
+
+    final now = _ref.read(clockProvider).now().toUtc();
+    final playback = _ref.read(azanPlaybackProvider);
+    final azanSounding =
+        playback.playing && (playback.prayer?.hasAzan ?? false);
+    final sounds =
+        !azan.mute.isActiveAt(now) &&
+        !azanSounding &&
+        !_ref.read(wakeAlarmRingingProvider);
+    var result = AzanPlayResult.failed;
+    if (sounds) {
+      try {
+        result = await _ref
+            .read(azanPlaybackProvider.notifier)
+            .playTimeAlert(time);
+      } on Object catch (error, stack) {
+        _log.severe('The alert of ${time.name} could not start', error, stack);
+      }
+    }
+
+    final texts = NoticeTexts.fromSettings(settings);
+    final place = _ref.read(activeLocationProvider).nameIn(settings.language);
+    await _show(
+      texts.timeAlert(
+        prayer: time,
+        place: place,
+        time: _clock(texts, event, event.instantUtc),
+        withStop: sounds && result != AzanPlayResult.failed,
+      ),
+    );
+    if (sounds) {
+      if (result == AzanPlayResult.playedFallback) {
+        await _show(texts.alertSoundFallback());
+      } else if (result == AzanPlayResult.failed) {
+        await _show(texts.alertFailed());
+      }
+    }
+  }
+
   Future<void> _reminder(ScheduledEvent event, CatchUpDecision decision) async {
     final prayer = event.prayer;
     final azanAt = event.relatedInstantUtc;
@@ -114,7 +168,7 @@ class AppScheduleDispatcher implements ScheduleDispatcher {
     final settings = _ref.read(settingsProvider);
     final now = _ref.read(clockProvider).now().toUtc();
     final left = azanAt.difference(now);
-    if (left <= Duration.zero) return; // The azan itself is due.
+    if (left <= Duration.zero) return; // The azan or alert itself is due.
 
     // The true time left, which is less than the configured lead time when
     // the reminder fires late (after sleep or a clock change).

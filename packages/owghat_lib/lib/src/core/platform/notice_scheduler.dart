@@ -6,8 +6,11 @@ enum PlannedNoticeKind {
   /// The azan of a prayer.
   azan,
 
-  /// A reminder some minutes before the azan.
+  /// A reminder some minutes before the azan, or before an alert.
   reminder,
+
+  /// The alert of sunrise, sunset or Islamic midnight.
+  timeAlert,
 }
 
 /// A notification the operating system should show at [instantUtc].
@@ -21,7 +24,7 @@ class PlannedNotice {
     required this.sound,
   });
 
-  /// Azan or reminder.
+  /// Azan, reminder or alert.
   final PlannedNoticeKind kind;
 
   /// When to show it.
@@ -30,8 +33,8 @@ class PlannedNotice {
   /// The texts.
   final NotificationSpec spec;
 
-  /// Whether it sounds (the azan, or the reminder chime); false while the
-  /// azan is muted or the chime is off.
+  /// Whether it sounds (the azan, the reminder chime, or the melody of an
+  /// alert); false while the azan is muted or the chime is off.
   final bool sound;
 
   @override

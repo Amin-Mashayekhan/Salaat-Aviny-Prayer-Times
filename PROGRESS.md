@@ -79,16 +79,21 @@ toasts, sound, autostart, installer and wake-up alarms.
   `OnlinePlaceSearch` class for names).
 - No surveyed coordinates of the Kaaba gutter (Mizab al-Rahma) are available, so the qibla line ends at
   the Kaaba reference point (21.422487, 39.826206). The difference does not change the direction.
-- Platforms: Windows and Android, plus Linux and the web (all from 1.1.0). macOS shipped in 1.1.0
-  only: since 2026-12-08 GitHub Actions no longer builds macOS or iOS (Apple is not a priority, and the
-  macOS runner's Flutter download had timed out), so nothing now proves that the macOS and iOS
-  projects still compile. Linux, macOS and iOS have never run on real hardware here (no such
-  machines); for Linux, CI only proves it compiles. The web version was run in a browser: onboarding, online city search
+- Platforms: Windows and Android, plus Linux, macOS and the web (all from 1.1.0). Since 2026-12-08
+  the macOS app is built only by the release workflow, for every release, not on every push, and iOS
+  is not built by GitHub Actions at all (Apple is not a priority, and the macOS runner's Flutter
+  download had timed out once). So a change that breaks the macOS build shows only when a release is
+  made, and nothing proves that the iOS project still compiles. Linux, macOS and iOS have never run
+  on real hardware here (no such machines); CI only proves Linux and macOS compile. The web version was run in a browser: onboarding, online city search
   (Nominatim and Open-Meteo answer cross-origin requests), home screen and settings kept in local
   storage across a reload.
 - Phones: on Android and iOS the azan and reminders are planned with the system ten days ahead
   (`NoticePlanner`, `MobileNotifications`); if the app is not opened for longer, they stop until it is
-  opened again. The Android notification plays the bundled azan sound, not the sound chosen in the
+  opened again. The alerts of sunrise, sunset and Islamic midnight are planned the same way, on their
+  own Android channel with the bundled melody; this has not been tried on a phone. Where an
+  azan and an alert fall in the same minute (Maghrib at sunset) the alert is planned silent. iOS
+  keeps only the first 63 notices, so with every azan, alert and reminder on (up to 16 a day) it
+  covers about four days instead of ten. The Android notification plays the bundled azan sound, not the sound chosen in the
   settings (a channel's sound is fixed when it is created); iOS plays its default sound and keeps at
   most 64 pending notifications. Linux and macOS have no autostart or wake-up alarms yet, and Linux
   has no device position (geolocator has no Linux backend).
@@ -97,7 +102,16 @@ toasts, sound, autostart, installer and wake-up alarms.
   first). Create the key before the first Android release that people install.
 - The project is under the MIT licence (`LICENSE`, 2026). The city database was decoded from the files of the previous Aviny program; the owner should be comfortable that those place names and coordinates (facts, not creative work) may be republished, or replace them over time.
 - The developer's mobile number (`+989212887091`) and Telegram are on the About page; the number has 11 digits after +98 where an Iranian mobile number normally has 10, so the owner should confirm it. Calls and texts work only from Iran, which the page says.
-- The bundled azan and chime are generated placeholders, not recordings; users choose their own sound.
+- Since 2026-12-08 sunrise, sunset and Islamic midnight can each have an alert (switch, sound, volume,
+  preview, reminder), off by default, built on the azan pipeline (`EventKind.timeAlert`). Covered by
+  tests; not yet heard in the running app. A reminder comes only while the alert of that time is on,
+  as with the azan.
+- Since 2026-12-08 the default azan is a recording (`azan.mp3`, 5 min 14 s, 2.2 MB) supplied by the
+  owner; the first-run page can set the user's own file for all prayers instead. The melody that
+  stood in for the azan up to 1.1.0 is now the default of wake-up alarms and the last fallback, and
+  the chime is unchanged. Settings that still name the old sound get the new defaults when read. On
+  Android the azan is the notification sound of the azan channel: a five-minute notification sound
+  has not been tried on a phone. The recording has not been heard through the app on Windows either.
 - No holidays or religious occasions in the calendar, and no in-app update check.
 
 ## Open decisions for the owner
@@ -105,7 +119,7 @@ toasts, sound, autostart, installer and wake-up alarms.
 | Question | State |
 |---|---|
 | Licence of the project | Decided: MIT (2026-11-12). |
-| Azan recordings that may be shipped (the legacy files have no known licence) | Open. Only generated placeholders ship. |
+| Azan recordings that may be shipped (the legacy files have no known licence) | Decided for one recording (2026-12-08): the owner supplied `azan.mp3` and states that he has the right to publish it. Still to write down: the reciter's name and the terms, for the README and the About page. |
 | Map tile and place-search provider for a wide release | Open. Public servers in use, opt-in and light. |
 | Surveyed Kaaba gutter coordinates | Open. Add a second target only from a cited source. |
 | Sources for holidays and religious occasions | Open; the feature is not built. |
@@ -124,7 +138,10 @@ Decided: the product name is "Salaat | Aviny Prayer Times" (2026-11-12).
    (fix the workflow if its first run fails: Inno Setup via Chocolatey is the likeliest place); set
    Pages > Source to "GitHub Actions" so `pages.yml` publishes `site/`; read the draft and publish. The
    installer is not code-signed, so Windows SmartScreen warns on first run (the page explains how to
-   continue); signing needs a certificate.
+   continue). Since 2026-12-08 the repository is prepared for free signing through SignPath
+   Foundation ([CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md), `.signpath/`, optional steps in
+   `release.yml`); the owner applies at signpath.org, and after acceptance adds the SignPath secret
+   and variables. The signing steps have not run yet.
 2. **Native-speaker review** of the six unreviewed translations (ar, tr, ur, az, id, fr), including the
    texts that explain network use and location permission.
 3. **Hardware verification** of tray, toasts, sound, autostart, single instance, power events and

@@ -61,7 +61,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'The bundled sounds (the default azan and the reminder chime) are simple generated placeholders, not recordings of anyone, released under CC0. Choose your own azan sound in Settings.';
+      'The default azan is a recording. The wake-up melody and the reminder chime are simple generated sounds, released under CC0. You can choose your own azan sound in Settings.';
 
   @override
   String get aboutTagline =>
@@ -342,6 +342,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'Could not copy.';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'Alert: $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -680,6 +685,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navWakeUp => 'Wake-up';
 
   @override
+  String get notifAlertFailed => 'The alert sound could not be played.';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'The alert sound file was not found; the default sound was played.';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -739,6 +751,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBack => 'Back';
+
+  @override
+  String get onboardingChooseAzan => 'Choose your own azan…';
 
   @override
   String get onboardingCityBody =>
@@ -1176,6 +1191,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'Version, licences and the diagnostics page appear in this section.';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return '$time alert';
+  }
+
+  @override
+  String get settingsAlertVolume => 'Volume of this alert';
+
+  @override
+  String get settingsAlertsHelp =>
+      'These times have no azan. With an alert switched on, its sound plays at that time and a notification appears. Quick mute and the overall volume apply to alerts too; the master azan switch does not.';
+
+  @override
+  String get settingsAlertsTitle => 'Sunrise, sunset and midnight';
 
   @override
   String get settingsAppAutostart => 'Start with Windows';
@@ -1666,6 +1696,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'A reminder comes only when the azan or alert of that time is switched on.';
+
+  @override
   String get settingsRemChime => 'Soft chime';
 
   @override
@@ -1687,6 +1721,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return '$minutes min before the azan';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes min before';
   }
 
   @override
@@ -1970,6 +2009,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayMenuShow => 'Show window';
 
   @override
+  String get trayMenuStopAlert => 'Stop alert';
+
+  @override
   String get trayMenuStopAzan => 'Stop azan';
 
   @override
@@ -2251,7 +2293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wakeSleepNow => 'Sleep now';
 
   @override
-  String get wakeSoundDefault => 'Default azan sound';
+  String get wakeSoundDefault => 'Default melody';
 
   @override
   String wakeSoundFile(String name) {

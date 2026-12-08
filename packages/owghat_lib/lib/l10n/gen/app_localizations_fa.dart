@@ -61,7 +61,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'صداهای همراه برنامه (اذان پیش‌فرض و زنگ یادآوری) نمونه‌هایی ساده و ساختگی‌اند، ضبط هیچ مؤذنی نیستند و با مجوز CC0 منتشر شده‌اند. صدای اذان دلخواه خود را از بخش تنظیمات انتخاب کنید.';
+      'اذان پیش‌فرض برنامه یک اذان ضبط‌شده است. نوای بیدارباش و زنگ یادآوری صداهایی ساده و ساختگی‌اند که با مجوز CC0 منتشر شده‌اند. اذان دلخواه خود را می‌توانید از بخش تنظیمات انتخاب کنید.';
 
   @override
   String get aboutTagline =>
@@ -341,6 +341,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'رونوشت انجام نشد.';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'هشدار $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -678,6 +683,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get navWakeUp => 'بیدارباش';
 
   @override
+  String get notifAlertFailed => 'پخش صدای هشدار ممکن نشد.';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'فایل صدای هشدار پیدا نشد؛ صدای پیش‌فرض پخش شد.';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -736,6 +748,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onboardingBack => 'قبلی';
+
+  @override
+  String get onboardingChooseAzan => 'انتخاب اذان دلخواه…';
 
   @override
   String get onboardingCityBody =>
@@ -1173,6 +1188,21 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'نسخه، مجوزها و صفحه‌ی عیب‌یابی در این بخش نمایش داده می‌شود.';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return 'هشدار $time';
+  }
+
+  @override
+  String get settingsAlertVolume => 'بلندی این هشدار';
+
+  @override
+  String get settingsAlertsHelp =>
+      'این وقت‌ها اذان ندارند. اگر هشدار روشن باشد، سرِ همان وقت صدای آن پخش می‌شود و اعلانی می‌آید. «بی‌صدا» و بلندی کلی روی هشدارها هم اثر دارد، اما کلید اصلی اذان بر آن‌ها اثری ندارد.';
+
+  @override
+  String get settingsAlertsTitle => 'طلوع، غروب و نیمه‌شب شرعی';
 
   @override
   String get settingsAppAutostart => 'اجرا با ویندوز';
@@ -1659,6 +1689,10 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'یادآوری فقط وقتی می‌آید که اذان یا هشدارِ همان وقت روشن باشد.';
+
+  @override
   String get settingsRemChime => 'صدای ملایم یادآوری';
 
   @override
@@ -1680,6 +1714,11 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return '$minutes دقیقه پیش از اذان';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes دقیقه پیش از آن';
   }
 
   @override
@@ -1958,6 +1997,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get trayMenuShow => 'نمایش پنجره';
+
+  @override
+  String get trayMenuStopAlert => 'توقف هشدار';
 
   @override
   String get trayMenuStopAzan => 'توقف اذان';
@@ -2239,7 +2281,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get wakeSleepNow => 'خواب';
 
   @override
-  String get wakeSoundDefault => 'صدای پیش‌فرض اذان';
+  String get wakeSoundDefault => 'نوای پیش‌فرض';
 
   @override
   String wakeSoundFile(String name) {

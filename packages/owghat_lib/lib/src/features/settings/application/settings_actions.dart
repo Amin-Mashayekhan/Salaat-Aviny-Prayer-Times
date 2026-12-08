@@ -81,36 +81,48 @@ class SettingsActions {
 
   SettingsController get _settings => _ref.read(settingsProvider.notifier);
 
+  /// The sound settings of [prayer]: the azan of a prayer, or the alert of
+  /// sunrise, sunset or Islamic midnight.
+  PrayerAzan _soundOf(Prayer prayer) {
+    final azan = _ref.read(settingsProvider).azan;
+    return prayer.hasAzan
+        ? azan.perPrayer[prayer] ?? const PrayerAzan()
+        : azan.alertOf(prayer);
+  }
+
+  void _storeSound(Prayer prayer, PrayerAzan value) => prayer.hasAzan
+      ? _settings.setPrayerAzan(prayer, value)
+      : _settings.setTimeAlert(prayer, value);
+
   /// Opens the file dialog and, if the user chose a sound, stores it as the
-  /// sound of [prayer]. Returns the chosen path, or null if cancelled.
+  /// sound of [prayer] (a prayer, or a time that has an alert). Returns the
+  /// chosen path, or null if cancelled.
   Future<String?> pickSound(Prayer prayer) async {
     final path = await _ref.read(fileDialogsProvider).pickSoundFile();
     if (path == null || path.isEmpty) return null;
-    final current = _ref.read(settingsProvider).azan.perPrayer[prayer];
-    _settings.setPrayerAzan(
-      prayer,
-      (current ?? const PrayerAzan()).copyWith(sound: SoundRef.file(path)),
-    );
+    _storeSound(prayer, _soundOf(prayer).copyWith(sound: SoundRef.file(path)));
     return path;
   }
 
-  /// Goes back to the bundled azan for [prayer].
-  void useDefaultSound(Prayer prayer) {
-    final current = _ref.read(settingsProvider).azan.perPrayer[prayer];
-    _settings.setPrayerAzan(
+  /// Goes back to the bundled sound for [prayer]: the azan for a prayer,
+  /// the melody for an alert.
+  void useDefaultSound(Prayer prayer) => _storeSound(
+    prayer,
+    _soundOf(
       prayer,
-      (current ?? const PrayerAzan()).copyWith(sound: SoundRef.defaultAzan),
-    );
-  }
+    ).copyWith(sound: prayer.hasAzan ? SoundRef.defaultAzan : SoundRef.melody),
+  );
 
   /// Plays the sound of [prayer] at its volume (through the master volume).
   Future<AzanPlayResult> previewAzan(Prayer prayer) {
-    final entry =
-        _ref.read(settingsProvider).azan.perPrayer[prayer] ??
-        const PrayerAzan();
+    final entry = _soundOf(prayer);
     return _ref
         .read(azanPlaybackProvider.notifier)
-        .preview(entry.sound, volume: entry.volume);
+        .preview(
+          entry.sound,
+          volume: entry.volume,
+          azanFallback: prayer.hasAzan,
+        );
   }
 
   /// Stops a preview.

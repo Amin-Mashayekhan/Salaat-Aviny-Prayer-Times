@@ -235,10 +235,46 @@ void main() {
         controller().setReminderMinutes(Prayer.asr, 61),
         SettingsFailure.outOfRange,
       );
+      // Sunrise, sunset and Islamic midnight have a reminder too; it is kept
+      // apart from the prayers.
+      expect(controller().setReminderMinutes(Prayer.sunrise, 5), isNull);
+      expect(state().reminders.minutesFor(Prayer.sunrise), 5);
+      expect(state().reminders.alertMinutes[Prayer.sunrise], 5);
+      expect(state().reminders.minutesBefore[Prayer.asr], 20);
+      expect(state().reminders.minutesBefore.keys, AzanSettings.azanPrayers);
       expect(
-        controller().setReminderMinutes(Prayer.sunrise, 5),
+        controller().setReminderMinutes(Prayer.midnight, 61),
+        SettingsFailure.outOfRange,
+      );
+      expect(
+        controller().setReminderMinutes(Prayer.imsak, 5),
         SettingsFailure.invalid,
       );
+    });
+
+    test('the alert of a time without an azan is validated', () {
+      final on = AzanSettings.defaultAlert.copyWith(enabled: true);
+      expect(controller().setTimeAlert(Prayer.sunset, on), isNull);
+      expect(state().azan.enabledAlerts, {Prayer.sunset});
+      expect(state().azan.alertOf(Prayer.sunset), on);
+      // The azan of the prayers is untouched.
+      expect(state().azan.perPrayer, AzanSettings.defaultPerPrayer);
+      expect(
+        controller().setTimeAlert(Prayer.fajr, on),
+        SettingsFailure.invalid,
+      );
+      expect(
+        controller().setTimeAlert(Prayer.imsak, on),
+        SettingsFailure.invalid,
+      );
+      expect(
+        controller().setTimeAlert(Prayer.sunset, on.copyWith(volume: 2)),
+        SettingsFailure.outOfRange,
+      );
+      // The master switch of the azan does not turn the alerts off.
+      controller().setAzanEnabled(enabled: false);
+      expect(state().azan.enabledPrayers, isEmpty);
+      expect(state().azan.enabledAlerts, {Prayer.sunset});
     });
 
     test('hijri adjustment', () {

@@ -19,7 +19,8 @@ import 'package:owghat_lib/src/features/settings/presentation/setting_widgets.da
 import 'package:prayer_core/prayer_core.dart';
 
 /// Section 3: master switch and volume, fade-in, quick mute and one card per
-/// prayer with its own switch, sound, volume and preview.
+/// prayer with its own switch, sound, volume and preview; then the same card
+/// for the alerts of sunrise, sunset and Islamic midnight.
 class AzanSection extends ConsumerWidget {
   /// Creates the section.
   const AzanSection({super.key});
@@ -149,11 +150,20 @@ class AzanSection extends ConsumerWidget {
         ),
         for (final prayer in AzanSettings.azanPrayers)
           _PrayerAzanCard(prayer: prayer),
+        SettingsGroup(
+          key: const Key('set-alerts-intro'),
+          title: l10n.settingsAlertsTitle,
+          children: [InfoNote(l10n.settingsAlertsHelp)],
+        ),
+        for (final time in AzanSettings.alertTimes)
+          _PrayerAzanCard(prayer: time),
       ],
     );
   }
 }
 
+/// The switch, sound, volume and preview of one prayer's azan, or of the
+/// alert of a time without an azan (sunrise, sunset, Islamic midnight).
 class _PrayerAzanCard extends ConsumerStatefulWidget {
   const _PrayerAzanCard({required this.prayer});
 
@@ -191,16 +201,40 @@ class _PrayerAzanCardState extends ConsumerState<_PrayerAzanCard> {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final fmt = ref.watch(formatterProvider);
+    final isAzan = prayer.hasAzan;
     final entry = ref.watch(
       settingsProvider.select(
-        (s) => s.azan.perPrayer[prayer] ?? const PrayerAzan(),
+        (s) => isAzan
+            ? s.azan.perPrayer[prayer] ?? const PrayerAzan()
+            : s.azan.alertOf(prayer),
       ),
     );
     final controller = ref.read(settingsProvider.notifier);
+    void store(PrayerAzan value) {
+      if (isAzan) {
+        controller.setPrayerAzan(prayer, value);
+      } else {
+        controller.setTimeAlert(prayer, value);
+      }
+    }
+
     final actions = ref.read(settingsActionsProvider);
     final playing = ref.watch(azanPlaybackProvider.select((s) => s.playing));
     final name = prayer.label(l10n);
-    final title = l10n.settingsAzanPrayerSwitch(name);
+    final title = isAzan
+        ? l10n.settingsAzanPrayerSwitch(name)
+        : l10n.settingsAlertSwitch(name);
+    final volumeTitle = isAzan
+        ? l10n.settingsAzanPrayerVolume
+        : l10n.settingsAlertVolume;
+    final String noteText;
+    if (_note == _PreviewNote.fallback) {
+      noteText = isAzan
+          ? l10n.notifSoundFallback
+          : l10n.notifAlertSoundFallback;
+    } else {
+      noteText = isAzan ? l10n.notifAzanFailed : l10n.notifAlertFailed;
+    }
     final isFile = entry.sound.kind == SoundKind.file;
 
     return SettingsGroup(
@@ -211,8 +245,7 @@ class _PrayerAzanCardState extends ConsumerState<_PrayerAzanCard> {
           key: Key('set-azan-enabled-${prayer.name}'),
           title: title,
           value: entry.enabled,
-          onChanged: (value) =>
-              controller.setPrayerAzan(prayer, entry.copyWith(enabled: value)),
+          onChanged: (value) => store(entry.copyWith(enabled: value)),
         ),
         SettingRow(
           title: l10n.settingsAzanSound,
@@ -220,7 +253,9 @@ class _PrayerAzanCardState extends ConsumerState<_PrayerAzanCard> {
               ? l10n.settingsAzanSoundFile(
                   Formatter.isolate(_fileName(entry.sound.value)),
                 )
-              : l10n.settingsAzanSoundDefault,
+              : isAzan
+              ? l10n.settingsAzanSoundDefault
+              : l10n.wakeSoundDefault,
           stacked: true,
           control: Wrap(
             spacing: Gaps.s,
@@ -243,7 +278,7 @@ class _PrayerAzanCardState extends ConsumerState<_PrayerAzanCard> {
           ),
         ),
         SettingRow(
-          title: l10n.settingsAzanPrayerVolume,
+          title: volumeTitle,
           controlWidth: 280,
           control: PercentSlider(
             key: Key('set-azan-prayer-volume-${prayer.name}'),
@@ -251,9 +286,8 @@ class _PrayerAzanCardState extends ConsumerState<_PrayerAzanCard> {
             label: l10n.settingsPercent(
               fmt.formatNumber((entry.volume * 100).round()),
             ),
-            semanticsLabel: l10n.settingsAzanPrayerVolume,
-            onChanged: (value) =>
-                controller.setPrayerAzan(prayer, entry.copyWith(volume: value)),
+            semanticsLabel: volumeTitle,
+            onChanged: (value) => store(entry.copyWith(volume: value)),
           ),
         ),
         Column(
@@ -282,9 +316,7 @@ class _PrayerAzanCardState extends ConsumerState<_PrayerAzanCard> {
                 padding: const EdgeInsets.only(top: Gaps.s),
                 child: StatusLine(
                   key: Key('set-azan-note-${prayer.name}'),
-                  text: _note == _PreviewNote.fallback
-                      ? l10n.notifSoundFallback
-                      : l10n.notifAzanFailed,
+                  text: noteText,
                   icon: Icons.error_outline,
                   color: _note == _PreviewNote.failed
                       ? colors.danger

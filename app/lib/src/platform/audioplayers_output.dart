@@ -9,7 +9,7 @@ import 'package:owghat_lib/owghat_lib.dart';
 /// Bundled sounds are mapped from their `asset:<id>` form to files under
 /// `assets/audio/`; user sounds are played from their path. A missing file or
 /// an unknown asset throws before anything plays, so the library can fall
-/// back to the default azan.
+/// back to a bundled sound.
 class AudioplayersOutput implements AudioOutput {
   /// Creates the output; [player] is injectable for experiments.
   AudioplayersOutput({AudioPlayer? player})
@@ -24,7 +24,8 @@ class AudioplayersOutput implements AudioOutput {
   /// Bundled sound ids and their file below `assets/` (audioplayers adds the
   /// `assets/` prefix itself).
   static const Map<String, String> bundled = {
-    'azan_default': 'audio/azan_default.wav',
+    'azan': 'audio/azan.mp3',
+    'melody': 'audio/melody.wav',
     'chime': 'audio/chime.wav',
   };
 

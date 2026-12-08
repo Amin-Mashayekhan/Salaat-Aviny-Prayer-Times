@@ -73,6 +73,13 @@ class CatchUpPolicy {
             : CatchUpDecision.drop;
       case EventKind.dayRollover:
         return CatchUpDecision.fire;
+      case EventKind.timeAlert:
+        // Like an azan it may sound a little late; unlike an azan, one
+        // that was missed is not announced.
+        if (onTime) return CatchUpDecision.fire;
+        return lateness <= azanGrace
+            ? CatchUpDecision.fireLate
+            : CatchUpDecision.drop;
     }
   }
 

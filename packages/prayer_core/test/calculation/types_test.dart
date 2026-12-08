@@ -84,6 +84,16 @@ void main() {
     });
   });
 
+  test('sunrise, sunset and Islamic midnight can have an alert, and no '
+      'time has both an azan and an alert', () {
+    expect(Prayer.values.where((p) => p.hasAlert), [
+      Prayer.sunrise,
+      Prayer.sunset,
+      Prayer.midnight,
+    ]);
+    expect(Prayer.values.where((p) => p.hasAzan && p.hasAlert), isEmpty);
+  });
+
   test('only the five prayers have an azan', () {
     expect(Prayer.values.where((p) => p.hasAzan), [
       Prayer.fajr,

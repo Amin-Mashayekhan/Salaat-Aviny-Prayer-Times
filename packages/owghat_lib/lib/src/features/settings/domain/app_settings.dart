@@ -265,7 +265,9 @@ class CalculationSettings extends JsonValue {
   };
 }
 
-/// Azan settings of one prayer.
+/// Azan settings of one prayer. The alert of a time without an azan
+/// (sunrise, sunset, Islamic midnight) has the same three settings and uses
+/// this class too.
 class PrayerAzan extends JsonValue {
   /// Creates the settings.
   const PrayerAzan({
@@ -275,11 +277,15 @@ class PrayerAzan extends JsonValue {
   });
 
   /// Reads the JSON form.
-  factory PrayerAzan.fromJson(Object? raw, {required bool enabledByDefault}) {
+  factory PrayerAzan.fromJson(
+    Object? raw, {
+    required bool enabledByDefault,
+    SoundRef defaultSound = SoundRef.defaultAzan,
+  }) {
     final map = Json.map(raw);
     return PrayerAzan(
       enabled: Json.boolean(map['enabled'], fallback: enabledByDefault),
-      sound: SoundRef.parse(map['sound'] as String?),
+      sound: SoundRef.parse(map['sound'] as String?, fallback: defaultSound),
       volume: Json.number(map['volume'], 1).clamp(0, 1),
     );
   }
@@ -352,6 +358,7 @@ class AzanSettings extends JsonValue {
     this.masterVolume = 0.6,
     this.fadeIn = true,
     this.perPrayer = defaultPerPrayer,
+    this.timeAlerts = defaultTimeAlerts,
     this.mute = MuteSetting.none,
   });
 
@@ -359,6 +366,7 @@ class AzanSettings extends JsonValue {
   factory AzanSettings.fromJson(Object? raw) {
     final map = Json.map(raw);
     final perPrayer = Json.map(map['perPrayer']);
+    final timeAlerts = Json.map(map['timeAlerts']);
     return AzanSettings(
       enabled: Json.boolean(map['enabled'], fallback: true),
       masterVolume: Json.number(map['masterVolume'], 0.6).clamp(0, 1),
@@ -368,6 +376,14 @@ class AzanSettings extends JsonValue {
           prayer: PrayerAzan.fromJson(
             perPrayer[prayer.name],
             enabledByDefault: defaultPerPrayer[prayer]!.enabled,
+          ),
+      },
+      timeAlerts: {
+        for (final time in alertTimes)
+          time: PrayerAzan.fromJson(
+            timeAlerts[time.name],
+            enabledByDefault: false,
+            defaultSound: SoundRef.melody,
           ),
       },
       mute: MuteSetting.fromJson(map['mute']),
@@ -388,6 +404,22 @@ class AzanSettings extends JsonValue {
     Prayer.isha: PrayerAzan(),
   };
 
+  /// The three times without an azan that can have an alert: sunrise,
+  /// sunset and Islamic midnight.
+  static final List<Prayer> alertTimes = Prayer.values
+      .where((p) => p.hasAlert)
+      .toList(growable: false);
+
+  /// An alert the user has not touched: off, with the melody.
+  static const PrayerAzan defaultAlert = PrayerAzan(sound: SoundRef.melody);
+
+  /// Defaults: every alert off.
+  static const Map<Prayer, PrayerAzan> defaultTimeAlerts = {
+    Prayer.sunrise: defaultAlert,
+    Prayer.sunset: defaultAlert,
+    Prayer.midnight: defaultAlert,
+  };
+
   /// Master switch.
   final bool enabled;
 
@@ -400,8 +432,29 @@ class AzanSettings extends JsonValue {
   /// Per-prayer settings (all five prayers present).
   final Map<Prayer, PrayerAzan> perPrayer;
 
+  /// The alerts of sunrise, sunset and Islamic midnight (all three
+  /// present): a switch, a sound and a volume each, like an azan. They do
+  /// not depend on the master switch, which is for the azan; the quick mute
+  /// and the master volume apply to them.
+  final Map<Prayer, PrayerAzan> timeAlerts;
+
   /// Quick mute.
   final MuteSetting mute;
+
+  /// The sound all five prayers share, or null when they differ.
+  SoundRef? get sharedSound {
+    final sounds = {for (final entry in perPrayer.values) entry.sound};
+    return sounds.length == 1 ? sounds.single : null;
+  }
+
+  /// The alert settings of [time].
+  PrayerAzan alertOf(Prayer time) => timeAlerts[time] ?? defaultAlert;
+
+  /// The times whose alert is switched on (ignores mute).
+  Set<Prayer> get enabledAlerts => {
+    for (final entry in timeAlerts.entries)
+      if (entry.value.enabled) entry.key,
+  };
 
   /// The set of prayers whose azan is switched on (ignores mute).
   Set<Prayer> get enabledPrayers => {
@@ -416,12 +469,14 @@ class AzanSettings extends JsonValue {
     double? masterVolume,
     bool? fadeIn,
     Map<Prayer, PrayerAzan>? perPrayer,
+    Map<Prayer, PrayerAzan>? timeAlerts,
     MuteSetting? mute,
   }) => AzanSettings(
     enabled: enabled ?? this.enabled,
     masterVolume: masterVolume ?? this.masterVolume,
     fadeIn: fadeIn ?? this.fadeIn,
     perPrayer: perPrayer ?? this.perPrayer,
+    timeAlerts: timeAlerts ?? this.timeAlerts,
     mute: mute ?? this.mute,
   );
 
@@ -434,6 +489,10 @@ class AzanSettings extends JsonValue {
       for (final entry in perPrayer.entries)
         entry.key.name: entry.value.toJson(),
     },
+    'timeAlerts': {
+      for (final entry in timeAlerts.entries)
+        entry.key.name: entry.value.toJson(),
+    },
     'mute': mute.toJson(),
   };
 }
@@ -443,6 +502,7 @@ class ReminderSettings extends JsonValue {
   /// Creates the settings.
   const ReminderSettings({
     this.minutesBefore = defaultMinutes,
+    this.alertMinutes = defaultAlertMinutes,
     this.chime = true,
   });
 
@@ -457,6 +517,10 @@ class ReminderSettings extends JsonValue {
             perPrayer[prayer.name],
             defaultMinutes[prayer]!,
           ).clamp(0, maxMinutes),
+      },
+      alertMinutes: {
+        for (final time in AzanSettings.alertTimes)
+          time: Json.integer(perPrayer[time.name], 0).clamp(0, maxMinutes),
       },
       chime: Json.boolean(map['chime'], fallback: true),
     );
@@ -474,23 +538,44 @@ class ReminderSettings extends JsonValue {
     Prayer.isha: 0,
   };
 
+  /// Defaults: no reminder before sunrise, sunset or Islamic midnight.
+  static const Map<Prayer, int> defaultAlertMinutes = {
+    Prayer.sunrise: 0,
+    Prayer.sunset: 0,
+    Prayer.midnight: 0,
+  };
+
   /// Lead time per prayer in minutes; 0 means no reminder.
   final Map<Prayer, int> minutesBefore;
+
+  /// Lead time, in minutes, of the reminder before sunrise, sunset and
+  /// Islamic midnight; 0 means no reminder. Stored next to the prayers.
+  final Map<Prayer, int> alertMinutes;
+
+  /// The lead time of [time], a prayer or one of the three other times.
+  int minutesFor(Prayer time) => minutesBefore[time] ?? alertMinutes[time] ?? 0;
+
+  /// Every lead time, of the prayers and of the three other times.
+  Map<Prayer, int> get allMinutes => {...minutesBefore, ...alertMinutes};
 
   /// Play a soft chime with the reminder.
   final bool chime;
 
   /// Copy with changes.
-  ReminderSettings copyWith({Map<Prayer, int>? minutesBefore, bool? chime}) =>
-      ReminderSettings(
-        minutesBefore: minutesBefore ?? this.minutesBefore,
-        chime: chime ?? this.chime,
-      );
+  ReminderSettings copyWith({
+    Map<Prayer, int>? minutesBefore,
+    Map<Prayer, int>? alertMinutes,
+    bool? chime,
+  }) => ReminderSettings(
+    minutesBefore: minutesBefore ?? this.minutesBefore,
+    alertMinutes: alertMinutes ?? this.alertMinutes,
+    chime: chime ?? this.chime,
+  );
 
   @override
   Map<String, Object?> toJson() => {
     'perPrayer': {
-      for (final entry in minutesBefore.entries) entry.key.name: entry.value,
+      for (final entry in allMinutes.entries) entry.key.name: entry.value,
     },
     'chime': chime,
   };

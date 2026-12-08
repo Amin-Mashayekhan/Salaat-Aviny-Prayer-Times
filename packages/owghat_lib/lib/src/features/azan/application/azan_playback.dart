@@ -51,8 +51,9 @@ enum AzanPlayResult {
   /// The requested sound is playing.
   played,
 
-  /// The requested sound could not be played; the bundled default is playing
-  /// instead.
+  /// The requested sound could not be played; a bundled sound is playing
+  /// instead (the azan, or the melody when the azan could not be played
+  /// either).
   playedFallback,
 
   /// Nothing could be played.
@@ -97,6 +98,10 @@ class AzanPlaybackController extends Notifier<AzanPlaybackState> {
   double _volume = 1;
   Duration _fadeIn = Duration.zero;
 
+  /// Whether the bundled azan may stand in for a sound that cannot be
+  /// played. False for an alert: at sunrise the melody plays instead.
+  bool _azanFallback = true;
+
   @override
   AzanPlaybackState build() {
     ref.onDispose(() {
@@ -125,17 +130,44 @@ class AzanPlaybackController extends Notifier<AzanPlaybackState> {
     );
   }
 
+  /// Plays the alert of [time] (sunrise, sunset or Islamic midnight) with
+  /// its sound and volume, like an azan: master volume times its own, with
+  /// the optional fade-in. A sound that cannot be played is replaced by the
+  /// bundled melody, never by the azan.
+  ///
+  /// Mute, and whether an azan is sounding, are decided by the caller.
+  Future<AzanPlayResult> playTimeAlert(Prayer time) {
+    final azan = ref.read(settingsProvider).azan;
+    final alert = azan.alertOf(time);
+    return _start(
+      sound: alert.sound,
+      volume: effectiveAzanVolume(
+        master: azan.masterVolume,
+        perPrayer: alert.volume,
+      ),
+      fadeIn: fadeInFor(azan),
+      prayer: time,
+      azanFallback: false,
+    );
+  }
+
   /// Plays [sound] for the settings screen, at the master volume times
-  /// [volume] (0 to 1).
+  /// [volume] (0 to 1). With [azanFallback] off (the sound of an alert) a
+  /// missing file is replaced by the melody instead of the azan.
   ///
   /// A preview ends by itself after [azanPreviewLimit].
-  Future<AzanPlayResult> preview(SoundRef sound, {double volume = 1}) {
+  Future<AzanPlayResult> preview(
+    SoundRef sound, {
+    double volume = 1,
+    bool azanFallback = true,
+  }) {
     final azan = ref.read(settingsProvider).azan;
     return _start(
       sound: sound,
       volume: effectiveAzanVolume(master: azan.masterVolume, perPrayer: volume),
       fadeIn: fadeInFor(azan),
       limit: true,
+      azanFallback: azanFallback,
     );
   }
 
@@ -176,6 +208,7 @@ class AzanPlaybackController extends Notifier<AzanPlaybackState> {
     required Duration fadeIn,
     Prayer? prayer,
     bool limit = false,
+    bool azanFallback = true,
   }) async {
     final output = ref.read(audioOutputProvider);
     _listenTo(output);
@@ -186,6 +219,7 @@ class AzanPlaybackController extends Notifier<AzanPlaybackState> {
     _sound = sound;
     _volume = volume;
     _fadeIn = fadeIn;
+    _azanFallback = azanFallback;
     state = AzanPlaybackState(playing: true, prayer: prayer);
     _log.info(
       'Start ${prayer?.name ?? 'preview'}: $sound '
@@ -193,23 +227,18 @@ class AzanPlaybackController extends Notifier<AzanPlaybackState> {
     );
 
     var usedFallback = false;
-    try {
-      await output.play(sound, volume: volume, fadeIn: fadeIn);
-    } on Object catch (error, stack) {
-      _log.warning('Playing $sound failed', error, stack);
-      if (session != _session) return AzanPlayResult.failed;
-      if (sound == SoundRef.defaultAzan) return _giveUp(session);
-      usedFallback = true;
-      _sound = SoundRef.defaultAzan;
+    SoundRef? attempt = sound;
+    while (attempt != null) {
       try {
-        await output.play(SoundRef.defaultAzan, volume: volume, fadeIn: fadeIn);
-      } on Object catch (fallbackError, fallbackStack) {
-        _log.severe(
-          'The default azan could not be played either',
-          fallbackError,
-          fallbackStack,
-        );
-        return _giveUp(session);
+        await output.play(attempt, volume: volume, fadeIn: fadeIn);
+        break;
+      } on Object catch (error, stack) {
+        _log.warning('Playing $attempt failed', error, stack);
+        if (session != _session) return AzanPlayResult.failed;
+        attempt = _fallbackFor(attempt);
+        if (attempt == null) return _giveUp(session);
+        usedFallback = true;
+        _sound = attempt;
       }
     }
     if (session != _session) return AzanPlayResult.played;
@@ -224,6 +253,17 @@ class AzanPlaybackController extends Notifier<AzanPlaybackState> {
       );
     }
     return usedFallback ? AzanPlayResult.playedFallback : AzanPlayResult.played;
+  }
+
+  /// What to play when [failed] could not be played: the bundled azan for
+  /// a file, the melody for the bundled azan, and nothing after that. An
+  /// alert goes straight to the melody.
+  SoundRef? _fallbackFor(SoundRef failed) {
+    if (failed == SoundRef.melody) return null;
+    if (!_azanFallback || failed == SoundRef.defaultAzan) {
+      return SoundRef.melody;
+    }
+    return SoundRef.defaultAzan;
   }
 
   AzanPlayResult _giveUp(int session) {
@@ -287,19 +327,22 @@ class AzanPlaybackController extends Notifier<AzanPlaybackState> {
     final failed = _sound;
     if (failed == null) return;
     final session = _session;
-    if (failed == SoundRef.defaultAzan) {
+    final fallback = _fallbackFor(failed);
+    if (fallback == null) {
       _giveUp(session);
       return;
     }
-    _log.warning('Playback of $failed failed; falling back to the default');
-    _sound = SoundRef.defaultAzan;
+    _log.warning('Playback of $failed failed; falling back to $fallback');
+    _sound = fallback;
     try {
       await ref
           .read(audioOutputProvider)
-          .play(SoundRef.defaultAzan, volume: _volume, fadeIn: _fadeIn);
+          .play(fallback, volume: _volume, fadeIn: _fadeIn);
     } on Object catch (error, stack) {
-      _log.severe('The default azan could not be played either', error, stack);
-      _giveUp(session);
+      // The start of a sound failed outright (a later failure comes back
+      // here through the audio state): try what is left.
+      _log.warning('Playing $fallback failed', error, stack);
+      if (session == _session) await _recoverFromFailure();
     }
   }
 }

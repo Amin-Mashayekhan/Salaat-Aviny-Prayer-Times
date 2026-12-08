@@ -106,11 +106,18 @@ class ReminderSummary {
   int get hashCode => Object.hash(minMinutes, maxMinutes);
 }
 
-/// Summarises [reminders] over the five prayers.
-ReminderSummary summarizeReminders(ReminderSettings reminders) {
+/// Summarises [reminders] over the five prayers and over the times of
+/// [alertsOn] (sunrise, sunset, Islamic midnight whose alert is on; the
+/// reminder of an alert that is off never comes).
+ReminderSummary summarizeReminders(
+  ReminderSettings reminders, {
+  Set<Prayer> alertsOn = const {},
+}) {
   final values = [
     for (final minutes in reminders.minutesBefore.values)
       if (minutes > 0) minutes,
+    for (final time in alertsOn)
+      if (reminders.minutesFor(time) > 0) reminders.minutesFor(time),
   ];
   if (values.isEmpty) return const ReminderSummary();
   values.sort();

@@ -54,6 +54,7 @@ final trayMenuProvider = Provider<TrayMenu>((ref) {
   final today = ref.watch(prayerDayProvider(ref.watch(todayProvider)));
   final next = ref.watch(nextPrayerProvider).next;
   final playing = ref.watch(azanPlaybackProvider.select((s) => s.playing));
+  final playingTime = ref.watch(azanPlaybackProvider.select((s) => s.prayer));
   final muted = ref.watch(muteActiveProvider);
   final saved = ref.watch(savedLocationsProvider);
 
@@ -75,6 +76,7 @@ final trayMenuProvider = Provider<TrayMenu>((ref) {
           ),
     ],
     playing: playing,
+    playingAlert: playingTime?.hasAlert ?? false,
     muted: muted,
     locations: [
       for (final entry in saved)

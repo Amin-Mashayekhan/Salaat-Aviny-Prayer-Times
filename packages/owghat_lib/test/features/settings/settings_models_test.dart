@@ -168,6 +168,133 @@ void main() {
       expect(SoundRef.parse(null), SoundRef.defaultAzan);
       expect(SoundRef.parse('asset:'), SoundRef.defaultAzan);
       expect(const SoundRef.file('/x.mp3').encoded, 'file:/x.mp3');
+      expect(SoundRef.defaultAzan.encoded, 'asset:azan');
+      expect(SoundRef.melody.encoded, 'asset:melody');
+    });
+
+    test('unreadable text gives the fallback of the caller', () {
+      expect(
+        SoundRef.parse('nonsense', fallback: SoundRef.melody),
+        SoundRef.melody,
+      );
+      expect(SoundRef.parse(null, fallback: SoundRef.melody), SoundRef.melody);
+    });
+
+    test('the single bundled sound of versions up to 1.1.0 becomes the '
+        'present default: the azan for a prayer, the melody for an alarm', () {
+      expect(SoundRef.parse('asset:azan_default'), SoundRef.defaultAzan);
+      expect(
+        SoundRef.parse('asset:azan_default', fallback: SoundRef.melody),
+        SoundRef.melody,
+      );
+      // Settings written by 1.1.0 (the fixture names the old sound twice).
+      final old = _loadFixture();
+      expect(old.azan.perPrayer[Prayer.asr]!.sound, SoundRef.defaultAzan);
+      expect(old.wakeAlarms.single.sound, SoundRef.melody);
+      // A file the user chose is kept.
+      expect(
+        old.azan.perPrayer[Prayer.fajr]!.sound,
+        const SoundRef.file('C:/sounds/fajr.mp3'),
+      );
+    });
+
+    test('a new alarm rings with the melody, a prayer with the azan', () {
+      expect(const WakeAlarm(id: 'a').sound, SoundRef.melody);
+      expect(const PrayerAzan().sound, SoundRef.defaultAzan);
+    });
+  });
+
+  group('alerts of sunrise, sunset and Islamic midnight', () {
+    test('are off, with the melody, until the user turns one on', () {
+      const azan = AzanSettings();
+      expect(AzanSettings.alertTimes, [
+        Prayer.sunrise,
+        Prayer.sunset,
+        Prayer.midnight,
+      ]);
+      expect(azan.timeAlerts.keys, AzanSettings.alertTimes);
+      expect(azan.enabledAlerts, isEmpty);
+      for (final time in AzanSettings.alertTimes) {
+        expect(azan.alertOf(time), const PrayerAzan(sound: SoundRef.melody));
+      }
+      expect(const ReminderSettings().alertMinutes.values, everyElement(0));
+    });
+
+    test('a file written before the alerts existed reads as all off', () {
+      final old = _loadFixture();
+      expect(old.azan.enabledAlerts, isEmpty);
+      expect(old.azan.timeAlerts, AzanSettings.defaultTimeAlerts);
+      expect(old.reminders.alertMinutes, ReminderSettings.defaultAlertMinutes);
+    });
+
+    test('round-trip, next to the prayers', () {
+      const settings = AppSettings(
+        azan: AzanSettings(
+          timeAlerts: {
+            Prayer.sunrise: AzanSettings.defaultAlert,
+            Prayer.sunset: AzanSettings.defaultAlert,
+            Prayer.midnight: PrayerAzan(
+              enabled: true,
+              sound: SoundRef.file('C:/sounds/night.mp3'),
+              volume: 0.4,
+            ),
+          },
+        ),
+        reminders: ReminderSettings(
+          alertMinutes: {
+            Prayer.sunrise: 20,
+            Prayer.sunset: 0,
+            Prayer.midnight: 0,
+          },
+        ),
+      );
+      final back = AppSettings.fromJson(
+        jsonDecode(jsonEncode(settings.toJson())) as Map<String, Object?>,
+      );
+      expect(back, settings);
+      expect(back.azan.enabledAlerts, {Prayer.midnight});
+      expect(back.azan.alertOf(Prayer.midnight).volume, 0.4);
+      expect(back.reminders.minutesFor(Prayer.sunrise), 20);
+      expect(back.reminders.minutesFor(Prayer.fajr), 10);
+      expect(back.reminders.allMinutes.keys, [
+        ...AzanSettings.azanPrayers,
+        ...AzanSettings.alertTimes,
+      ]);
+      // The prayers keep their own map, and their own sound.
+      expect(back.reminders.minutesBefore.keys, AzanSettings.azanPrayers);
+      expect(back.azan.sharedSound, SoundRef.defaultAzan);
+      // The alerts do not follow the master switch of the azan.
+      final masterOff = back.azan.copyWith(enabled: false);
+      expect(masterOff.enabledPrayers, isEmpty);
+      expect(masterOff.enabledAlerts, {Prayer.midnight});
+    });
+
+    test('a damaged entry reads as the default, values are clamped, and '
+        'the old bundled sound name means the melody', () {
+      final azan = AzanSettings.fromJson({
+        'timeAlerts': {
+          'sunrise': 'x',
+          'sunset': {
+            'enabled': true,
+            'sound': 'asset:azan_default',
+            'volume': 7,
+          },
+          'fajr': {'enabled': true},
+        },
+      });
+      expect(azan.alertOf(Prayer.sunrise), AzanSettings.defaultAlert);
+      expect(
+        azan.alertOf(Prayer.sunset),
+        const PrayerAzan(enabled: true, sound: SoundRef.melody),
+      );
+      expect(azan.timeAlerts.keys, AzanSettings.alertTimes);
+      final reminders = ReminderSettings.fromJson({
+        'perPrayer': {'sunrise': 500, 'midnight': -3, 'sunset': 'soon'},
+      });
+      expect(reminders.minutesFor(Prayer.sunrise), ReminderSettings.maxMinutes);
+      expect(reminders.minutesFor(Prayer.midnight), 0);
+      expect(reminders.minutesFor(Prayer.sunset), 0);
+      expect(reminders.minutesFor(Prayer.imsak), 0);
     });
   });
 

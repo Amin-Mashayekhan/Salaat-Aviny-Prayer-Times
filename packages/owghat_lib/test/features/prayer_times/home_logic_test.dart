@@ -256,6 +256,26 @@ void main() {
       );
     });
 
+    test('reminder summary counts the reminder of an alert only while that '
+        'alert is on', () {
+      const reminders = ReminderSettings(
+        minutesBefore: {Prayer.fajr: 0},
+        alertMinutes: {Prayer.sunrise: 20, Prayer.midnight: 5},
+      );
+      expect(summarizeReminders(reminders).isOff, isTrue);
+      expect(
+        summarizeReminders(reminders, alertsOn: {Prayer.sunrise}),
+        const ReminderSummary(minMinutes: 20, maxMinutes: 20),
+      );
+      expect(
+        summarizeReminders(
+          const ReminderSettings(alertMinutes: {Prayer.midnight: 5}),
+          alertsOn: {Prayer.midnight, Prayer.sunset},
+        ),
+        const ReminderSummary(minMinutes: 5, maxMinutes: 10),
+      );
+    });
+
     test('compass points', () {
       expect(compassIndex(0), 0);
       expect(compassIndex(359), 0);

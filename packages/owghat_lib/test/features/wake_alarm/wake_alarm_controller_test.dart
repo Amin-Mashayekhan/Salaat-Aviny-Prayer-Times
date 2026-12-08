@@ -420,7 +420,7 @@ void main() {
       expect(w.powerControl.calls, isEmpty);
     }, alarms: [daily4]);
 
-    inWorld('a missing sound falls back to the default', (w) {
+    inWorld('a missing sound falls back to the melody', (w) {
       w.controller.updateAlarm(
         daily4.copyWith(sound: const SoundRef.file(r'C:\gone.mp3')),
       );
@@ -428,7 +428,7 @@ void main() {
       w.advanceTo(4, 0, 1);
       expect(w.player.played.map((s) => s.encoded), [
         r'file:C:\gone.mp3',
-        'asset:azan_default',
+        'asset:melody',
       ]);
       expect(w.state.ringingAlarmId, 'a1');
       w.player.finish();

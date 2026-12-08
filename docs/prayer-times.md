@@ -242,13 +242,18 @@ Code: `prayer_core/lib/src/schedule` (events, builder, catch-up policy, pure Dar
 
 ```
 ScheduledEvent { kind, instantUtc, date, prayer?, alarmId?, relatedInstantUtc? }
-EventKind = azan | reminder | wakeAlarm | dayRollover
+EventKind = azan | reminder | wakeAlarm | dayRollover | timeAlert
 id        = "<kind>:<prayer name | alarm id | day>:<yyyy-MM-dd>"      // date = civil date in the location
 ```
 
 `buildScheduleEvents` builds events for today and tomorrow from the current settings. Only enabled items
 produce events: an azan needs the master switch and the prayer's own switch; a reminder is
 `azanInstant - minutes` and exists only when its azan is enabled and the minutes are greater than zero.
+Sunrise, sunset and Islamic midnight (`Prayer.hasAlert`) have no azan; each gives a `timeAlert` event
+when its own alert switch is on (the master azan switch does not matter), and a reminder by the same
+rule. A time of yesterday that falls on or after the start of today (Islamic midnight counted to
+sunrise, or Isha at high latitudes, can pass 24:00) is carried into the list (`instantsCarriedInto`),
+so it is not lost when the day changes.
 Alarms come from the wake-up feature. A `dayRollover` marker is placed at 00:00:05 local time of tomorrow
 and of the day after, and rebuilds the schedule. The result is sorted by instant, then kind, then id.
 
@@ -278,6 +283,7 @@ late counts as on time.
 | `reminder` | if its azan is no longer in the future: `drop`; otherwise `fire` or `fireLate`, and the text shows the true remaining time, not the configured lead |
 | `wakeAlarm` | on time: `fire`; late by at most 10 minutes: `fireLate`; later: `drop` |
 | `dayRollover` | always `fire` (it triggers a rebuild and is never dispatched) |
+| `timeAlert` | on time: `fire`; late by at most 3 minutes: `fireLate` (sounds); later: `drop` (no "missed" notice) |
 
 `decideAll` adds one rule: of all azans that would play, only the most recent one plays; earlier ones become
 `notifyMissed`. Azans are never played back to back.
@@ -293,8 +299,15 @@ resume or a clock change it does announce them.
 - **Azan:** `notifyMissed` shows the quiet notice. Otherwise, if the master and prayer switches are on and
   the quick mute is not active, it plays the prayer's sound (master volume times prayer volume, optional
   2-second fade-in) and shows a notification with a Stop button. A sound that cannot be played falls back to
-  the bundled default azan with a notice; if nothing plays, a failure notice is shown. A muted azan still
-  gets its notification, without Stop.
+  the bundled azan, and that to the bundled melody, with a notice; if nothing plays, a failure notice is
+  shown. A muted azan still gets its notification, without Stop.
+- **Time alert:** if the alert of that time is on, it plays the alert's sound (master volume times its
+  own volume, the same fade-in) and shows a notification with the name of the time and a Stop button. A
+  sound that cannot be played falls back to the melody, never to the azan. While the quick mute is
+  active, while an azan is sounding (where Maghrib is at sunset both are due together), or while a
+  wake-up alarm is ringing (`wakeAlarmRingingProvider`), only the notification is shown. The Stop of
+  an alert's notification does not stop an azan that has taken over the sound. On phones an alert that
+  falls in the same minute as a sounding azan is planned silent (`buildPlannedNotices`).
 - **Reminder:** a notification with the remaining minutes and, if enabled and not muted, a short chime.
 - **Wake alarm:** handed to `WakeAlarmController` (see [architecture.md](architecture.md)); it returns
   immediately so a long alarm never blocks the azan schedule.

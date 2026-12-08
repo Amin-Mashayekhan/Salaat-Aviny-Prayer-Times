@@ -152,6 +152,11 @@ Future<AppRuntime> prepareApp({
       wakeAlarmHandlerProvider.overrideWith(
         (ref) => ref.watch(wakeAlarmEventHandlerProvider),
       ),
+      wakeAlarmRingingProvider.overrideWith(
+        (ref) => ref.watch(
+          wakeAlarmControllerProvider.select((s) => s.ringingAlarmId != null),
+        ),
+      ),
       ...extraOverrides,
     ],
   );

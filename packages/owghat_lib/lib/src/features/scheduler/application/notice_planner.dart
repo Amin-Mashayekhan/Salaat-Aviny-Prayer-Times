@@ -18,8 +18,9 @@ final Logger _log = Logger('NoticePlanner');
 /// notifications stop until it is opened again.
 const int plannedNoticeDays = 10;
 
-/// The azan and reminder notifications of the next [days] days, from now on,
-/// in the language, digits and clock of the settings. Only reads state.
+/// The azan, alert and reminder notifications of the next [days] days, from
+/// now on, in the language, digits and clock of the settings. Only reads
+/// state.
 ///
 /// The same rules as the in-app dispatcher apply: an azan switched off in the
 /// settings gets no notification, a muted azan and a reminder without the
@@ -44,8 +45,17 @@ List<PlannedNotice> buildPlannedNotices(
     ),
   );
   final dates = [for (var i = 0; i < days; i++) today.addDays(i)];
+  PrayerDay dayOf(CivilDate date) => computePrayerDay(
+    date: date,
+    location: location,
+    calculation: settings.calculation,
+    resolver: resolver,
+  );
+  // A time of yesterday can fall after 24:00, in today.
+  final yesterday = dayOf(today.addDays(-1));
+  final carried = instantsCarriedInto(dayOf(today), dayBefore: yesterday);
   final offsets = {
-    for (final date in dates)
+    for (final date in [yesterday.date, ...dates])
       date: resolver.offsetFor(
         rule: location.offset,
         zoneId: location.zoneId,
@@ -54,17 +64,24 @@ List<PlannedNotice> buildPlannedNotices(
   };
   final events = const ScheduleBuilder().build(
     instantsByDate: {
-      for (final date in dates)
-        date: computePrayerDay(
-          date: date,
-          location: location,
-          calculation: settings.calculation,
-          resolver: resolver,
-        ).instants,
+      if (carried.isNotEmpty) yesterday.date: carried,
+      for (final date in dates) date: dayOf(date).instants,
     },
     azanEnabled: settings.azan.enabled ? settings.azan.enabledPrayers : {},
-    reminderMinutes: settings.reminders.minutesBefore,
+    alertEnabled: settings.azan.enabledAlerts,
+    reminderMinutes: settings.reminders.allMinutes,
   );
+
+  // Where Maghrib is at sunset, the azan and the sunset alert are due in the
+  // same minute. The phone plays one notification sound at a time and either
+  // may come first, so the alert comes silent and the azan is heard, as in
+  // the app, where an alert never cuts an azan.
+  final azanSoundsAt = {
+    for (final event in events)
+      if (event.kind == EventKind.azan &&
+          !settings.azan.mute.isActiveAt(event.instantUtc))
+        event.instantUtc,
+  };
 
   final notices = <PlannedNotice>[];
   for (final event in events) {
@@ -85,6 +102,20 @@ List<PlannedNotice> buildPlannedNotices(
               withStop: false,
             ),
             sound: !muted,
+          ),
+        );
+      case EventKind.timeAlert:
+        notices.add(
+          PlannedNotice(
+            kind: PlannedNoticeKind.timeAlert,
+            instantUtc: event.instantUtc,
+            spec: texts.timeAlert(
+              prayer: prayer,
+              place: place,
+              time: texts.clock(event.instantUtc, offset),
+              withStop: false,
+            ),
+            sound: !muted && !azanSoundsAt.contains(event.instantUtc),
           ),
         );
       case EventKind.reminder:

@@ -14,8 +14,9 @@ Preparation: build the installer (`flutter build windows --release` in `app/`, t
 
 | # | Step | Expected |
 |---|---|---|
-| 1.1 | Run `Salaat-Setup-<version>.exe` as a standard user | No admin prompt. Installs to `%LOCALAPPDATA%\Programs\Salaat`. Start-menu shortcut exists. |
+| 1.1 | Run `Salaat-Windows-x64-Installer.exe` as a standard user | No admin prompt. Installs to `%LOCALAPPDATA%\Programs\Salaat`. Start-menu shortcut exists. |
 | 1.2 | Start the app for the first time | Onboarding appears in Persian, right-to-left. Tehran is preselected. |
+| 1.2a | On the third onboarding step press "Play a sample azan", then "Choose your own azan…" and pick an audio file, then play again | The bundled azan recording plays (it stops by itself after 15 seconds). After choosing, the file name is shown and the preview plays that file; "Use the bundled sound" brings the recording back. In Settings > Azan every prayer shows the chosen sound. |
 | 1.3 | Finish onboarding | Home shows the next prayer and a running countdown. Tray icon appears. |
 | 1.4 | Upgrade: install a newer build over the old one | Settings and saved locations are kept. |
 | 1.5 | Uninstall | Asks whether to keep settings. The autostart entry and every `Salaat\Wake-*` scheduled task are gone (check Task Scheduler and `HKCU\...\Run`). |
@@ -44,6 +45,7 @@ from now. Do not change the PC clock.
 | 3.4 | Pick a missing file as the Fajr sound, preview it | The default sound plays instead; a quiet notice mentions it. No dialog. |
 | 3.5 | Mute until the next prayer | No azan at the next time; reminder behaviour matches settings; mute clears by itself afterwards (Settings still shows the old choice until changed). |
 | 3.6 | Master switch off | Nothing plays. |
+| 3.7 | In Settings > Azan turn on the sunset alert and preview it; in Settings > Reminders set the reminder before sunset to 1 minute; wait for sunset | The preview plays the melody. One minute before sunset a quiet toast "1 min to Sunset" comes. At sunset the melody plays once, the now-playing bar names Sunset, and a toast with Stop appears. With the master azan switch off the alert still sounds; with the quick mute on only the toast comes. |
 
 ## 4. Time handling
 

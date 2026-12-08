@@ -61,7 +61,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'الأصوات المرفقة (الأذان الافتراضي ونغمة التذكير) أصوات بسيطة مولّدة للاستخدام المؤقت وليست تسجيلات لأي شخص، وهي منشورة بترخيص CC0. اختر صوت الأذان الذي تريده من الإعدادات.';
+      'الأذان الافتراضي تسجيل صوتي. أما نغمة الإيقاظ ونغمة التذكير فهما صوتان بسيطان مولّدان ومنشوران بترخيص CC0. يمكنك اختيار صوت الأذان الذي تريده من الإعدادات.';
 
   @override
   String get aboutTagline =>
@@ -342,6 +342,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'تعذر النسخ.';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'تنبيه: $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -679,6 +684,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navWakeUp => 'الإيقاظ';
 
   @override
+  String get notifAlertFailed => 'تعذر تشغيل صوت التنبيه.';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'لم يُعثر على ملف صوت التنبيه؛ تم تشغيل الصوت الافتراضي.';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -737,6 +749,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingBack => 'رجوع';
+
+  @override
+  String get onboardingChooseAzan => 'اختيار أذانك المفضّل…';
 
   @override
   String get onboardingCityBody => 'ابحث عن مدينتك أو اخترها من محافظة.';
@@ -1169,6 +1184,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'يظهر الإصدار والتراخيص وصفحة التشخيص في هذا القسم.';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return 'تنبيه $time';
+  }
+
+  @override
+  String get settingsAlertVolume => 'مستوى صوت هذا التنبيه';
+
+  @override
+  String get settingsAlertsHelp =>
+      'هذه الأوقات ليس لها أذان. عند تشغيل التنبيه يُشغَّل صوته في ذلك الوقت ويظهر إشعار. الكتم السريع ومستوى الصوت العام يسريان على التنبيهات أيضًا، أما المفتاح الرئيسي للأذان فلا يؤثر فيها.';
+
+  @override
+  String get settingsAlertsTitle => 'الشروق والغروب ومنتصف الليل الشرعي';
 
   @override
   String get settingsAppAutostart => 'البدء مع Windows';
@@ -1655,6 +1685,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'يأتي التذكير فقط عندما يكون أذان ذلك الوقت أو تنبيهه مفعَّلًا.';
+
+  @override
   String get settingsRemChime => 'نغمة هادئة';
 
   @override
@@ -1675,6 +1709,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return '$minutes د قبل الأذان';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes د قبل الوقت';
   }
 
   @override
@@ -1956,6 +1995,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trayMenuShow => 'إظهار النافذة';
 
   @override
+  String get trayMenuStopAlert => 'إيقاف التنبيه';
+
+  @override
   String get trayMenuStopAzan => 'إيقاف الأذان';
 
   @override
@@ -2234,7 +2276,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wakeSleepNow => 'سكون الآن';
 
   @override
-  String get wakeSoundDefault => 'صوت الأذان الافتراضي';
+  String get wakeSoundDefault => 'النغمة الافتراضية';
 
   @override
   String wakeSoundFile(String name) {

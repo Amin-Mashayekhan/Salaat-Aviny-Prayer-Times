@@ -205,6 +205,7 @@ class _EventsBlock extends ConsumerWidget {
 
     String name(ScheduledEvent event) => switch (event.kind) {
       EventKind.azan => l10n.diagEventAzan(event.prayer!.label(l10n)),
+      EventKind.timeAlert => l10n.diagEventAlert(event.prayer!.label(l10n)),
       EventKind.reminder => l10n.diagEventReminder(event.prayer!.label(l10n)),
       EventKind.wakeAlarm => l10n.diagEventWake,
       EventKind.dayRollover => '',

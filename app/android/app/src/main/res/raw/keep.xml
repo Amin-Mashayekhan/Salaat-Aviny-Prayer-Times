@@ -2,4 +2,4 @@
 <!-- The notification sounds are looked up by name at run time; keep them in
      release builds, where unused resources are otherwise removed. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/azan,@raw/chime" />
+    tools:keep="@raw/azan,@raw/chime,@raw/melody" />

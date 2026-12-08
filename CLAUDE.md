@@ -119,8 +119,11 @@ code is wrong, not the test.
     a new decision record in `docs/adr/`.
 11. Do not copy code from the legacy program or from LGPL sources. The calculation is ported only from
     `tools/reference/prayer_times_reference.py`.
-12. Do not ship audio of unknown licence. The bundled sounds are generated placeholders
-    (`tools/make_placeholder_audio.py`); users choose their own azan file.
+12. Do not ship audio of unknown licence. The melody and the chime are generated
+    (`tools/make_placeholder_audio.py`). The default azan (`app/assets/audio/azan.mp3`, also
+    `app/android/app/src/main/res/raw/azan.mp3`) is a recording the owner supplied on 2026-12-08,
+    stating that he has the right to publish it; add or replace a recording only on such a statement
+    from the owner. Users can still choose their own azan file.
 
 ## Platforms
 

@@ -61,7 +61,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'Les sons inclus (l’adhan par défaut et le carillon de rappel) sont de simples sons générés, et non des enregistrements de quelqu’un, publiés sous CC0. Choisissez votre propre adhan dans les paramètres.';
+      'L’adhan par défaut est un enregistrement. La mélodie de réveil et le carillon de rappel sont de simples sons générés, publiés sous CC0. Vous pouvez choisir votre propre adhan dans les paramètres.';
 
   @override
   String get aboutTagline =>
@@ -343,6 +343,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'Copie impossible.';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'Alerte : $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -682,6 +687,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navWakeUp => 'Réveil';
 
   @override
+  String get notifAlertFailed => 'Le son de l’alerte n’a pas pu être lu.';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'Le fichier audio de l’alerte est introuvable ; le son par défaut a été lu.';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -741,6 +753,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingBack => 'Retour';
+
+  @override
+  String get onboardingChooseAzan => 'Choisir votre propre adhan…';
 
   @override
   String get onboardingCityBody =>
@@ -1182,6 +1197,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'La version, les licences et la page de diagnostic apparaissent dans cette section.';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return 'Alerte : $time';
+  }
+
+  @override
+  String get settingsAlertVolume => 'Volume de cette alerte';
+
+  @override
+  String get settingsAlertsHelp =>
+      'Ces moments n’ont pas d’adhan. Quand une alerte est activée, son signal est joué à ce moment-là et une notification apparaît. La sourdine rapide et le volume général s’appliquent aussi aux alertes ; l’interrupteur général de l’adhan ne les concerne pas.';
+
+  @override
+  String get settingsAlertsTitle => 'Lever, coucher du soleil et minuit';
 
   @override
   String get settingsAppAutostart => 'Démarrer avec Windows';
@@ -1678,6 +1708,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'Un rappel n’arrive que si l’adhan ou l’alerte de ce moment est activé.';
+
+  @override
   String get settingsRemChime => 'Carillon doux';
 
   @override
@@ -1699,6 +1733,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return '$minutes min avant l’adhan';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes min avant';
   }
 
   @override
@@ -1985,6 +2024,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trayMenuShow => 'Afficher la fenêtre';
 
   @override
+  String get trayMenuStopAlert => 'Arrêter l’alerte';
+
+  @override
   String get trayMenuStopAzan => 'Arrêter l’adhan';
 
   @override
@@ -2268,7 +2310,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wakeSleepNow => 'Mettre en veille maintenant';
 
   @override
-  String get wakeSoundDefault => 'Adhan par défaut';
+  String get wakeSoundDefault => 'Mélodie par défaut';
 
   @override
   String wakeSoundFile(String name) {

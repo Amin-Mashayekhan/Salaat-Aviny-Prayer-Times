@@ -57,6 +57,20 @@ class MobileNotifications implements AppNotifier, NoticeScheduler {
     description: 'Reminders without the chime',
     playSound: false,
   );
+  static const _alert = AndroidNotificationChannel(
+    'time_alert',
+    'Sunrise, sunset and midnight',
+    description: 'The alerts of sunrise, sunset and Islamic midnight',
+    importance: Importance.high,
+    sound: RawResourceAndroidNotificationSound('melody'),
+  );
+  static const _alertSilent = AndroidNotificationChannel(
+    'time_alert_silent',
+    'Sunrise, sunset and midnight (silent)',
+    description: 'These alerts while the azan is muted',
+    importance: Importance.high,
+    playSound: false,
+  );
   static const _general = AndroidNotificationChannel(
     'general',
     'Messages',
@@ -91,6 +105,8 @@ class MobileNotifications implements AppNotifier, NoticeScheduler {
         _azanSilent,
         _reminder,
         _reminderSilent,
+        _alert,
+        _alertSilent,
         _general,
       ]) {
         await android?.createNotificationChannel(channel);
@@ -157,6 +173,7 @@ class MobileNotifications implements AppNotifier, NoticeScheduler {
         PlannedNoticeKind.azan => notice.sound ? _azan : _azanSilent,
         PlannedNoticeKind.reminder =>
           notice.sound ? _reminder : _reminderSilent,
+        PlannedNoticeKind.timeAlert => notice.sound ? _alert : _alertSilent,
       };
       try {
         await _plugin.zonedSchedule(

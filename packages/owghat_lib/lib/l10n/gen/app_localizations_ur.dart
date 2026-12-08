@@ -61,7 +61,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'ایپ کے ساتھ شامل آوازیں (طے شدہ اذان اور یاد دہانی کی گھنٹی) سادہ مصنوعی نمونے ہیں، کسی کی ریکارڈنگ نہیں ہیں اور CC0 کے تحت جاری کی گئی ہیں۔ اپنی پسند کی اذان کی آواز ترتیبات میں منتخب کریں۔';
+      'طے شدہ اذان ایک ریکارڈنگ ہے۔ جگانے کی دھن اور یاد دہانی کی گھنٹی سادہ مصنوعی آوازیں ہیں جو CC0 کے تحت جاری کی گئی ہیں۔ اپنی پسند کی اذان کی آواز ترتیبات میں منتخب کر سکتے ہیں۔';
 
   @override
   String get aboutTagline =>
@@ -341,6 +341,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'کاپی نہیں ہو سکا۔';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'انتباہ: $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -679,6 +684,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get navWakeUp => 'جگانا';
 
   @override
+  String get notifAlertFailed => 'انتباہ کی آواز نہیں چلائی جا سکی۔';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'انتباہ کی آواز کی فائل نہیں ملی؛ طے شدہ آواز چلائی گئی۔';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -737,6 +749,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get onboardingBack => 'پیچھے';
+
+  @override
+  String get onboardingChooseAzan => 'اپنی پسند کی اذان منتخب کریں…';
 
   @override
   String get onboardingCityBody =>
@@ -1173,6 +1188,21 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'ورژن، لائسنس اور تشخیص کا صفحہ اس حصے میں نظر آتے ہیں۔';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return '$time کا انتباہ';
+  }
+
+  @override
+  String get settingsAlertVolume => 'اس انتباہ کی آواز';
+
+  @override
+  String get settingsAlertsHelp =>
+      'ان اوقات کی اذان نہیں ہوتی۔ انتباہ آن ہو تو اسی وقت اس کی آواز بجتی ہے اور ایک اطلاع آتی ہے۔ فوری خاموشی اور مجموعی آواز انتباہات پر بھی لاگو ہوتی ہے؛ اذان کا مرکزی سوئچ ان پر اثر نہیں کرتا۔';
+
+  @override
+  String get settingsAlertsTitle => 'طلوع، غروب اور نصفِ شب';
 
   @override
   String get settingsAppAutostart => 'Windows کے ساتھ شروع کریں';
@@ -1660,6 +1690,10 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'یاد دہانی صرف اسی وقت آتی ہے جب اس وقت کی اذان یا انتباہ آن ہو۔';
+
+  @override
   String get settingsRemChime => 'ہلکی گھنٹی';
 
   @override
@@ -1681,6 +1715,11 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return 'اذان سے $minutes منٹ پہلے';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes منٹ پہلے';
   }
 
   @override
@@ -1964,6 +2003,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get trayMenuShow => 'ونڈو دکھائیں';
 
   @override
+  String get trayMenuStopAlert => 'انتباہ روکیں';
+
+  @override
   String get trayMenuStopAzan => 'اذان روکیں';
 
   @override
@@ -2244,7 +2286,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get wakeSleepNow => 'ابھی سلیپ کریں';
 
   @override
-  String get wakeSoundDefault => 'طے شدہ اذان کی آواز';
+  String get wakeSoundDefault => 'طے شدہ دھن';
 
   @override
   String wakeSoundFile(String name) {

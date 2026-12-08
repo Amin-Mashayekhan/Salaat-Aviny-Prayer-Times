@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Salaat | Aviny Prayer Times</title>
-  <meta name="description" content="Prayer times and azan for Windows. Offline, no ads, no account. فارسی · English · العربية">
+  <meta name="description" content="Prayer times and azan for Windows, Android, Linux, macOS and the browser. Offline, no ads, no account. فارسی · English · العربية">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="img/icon.png" type="image/png">
+  <link rel="preload" href="fonts/Vazirmatn-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,7 +34,7 @@
       <div class="wrap hero-grid">
         <div>
           <h1>Salaat <span class="light">| Aviny Prayer Times</span></h1>
-          <p class="lead" data-i18n="hero.lead">Prayer times and azan for Windows. It works offline, lives in the system tray and plays the azan on time. No ads, no account, no tracking.</p>
+          <p class="lead" data-i18n="hero.lead">Prayer times and azan for Windows, Android, Linux and macOS, and in the browser. It works offline and plays the azan on time; on a computer it waits in the system tray. No ads, no account, no tracking.</p>
           <div class="cta">
             <a class="btn primary big" id="main-download" href="#download">
               <span id="main-download-label" data-i18n="hero.download">Download for Windows</span>
@@ -41,7 +42,7 @@
             </a>
             <a class="btn" href="#install" data-i18n="hero.how">How to install</a>
           </div>
-          <p class="notice" id="os-note" hidden data-i18n="hero.osnote">Salaat is for Windows for now. Versions for macOS, Linux and phones do not exist yet.</p>
+          <p class="notice" id="os-note" hidden data-i18n="hero.osnote">Choose your system below. On a phone or any other computer you can also use the web version in the browser.</p>
           <p class="meta"><span id="version-line"></span></p>
         </div>
         <figure class="shot hero-shot">
@@ -52,7 +53,7 @@
 
     <section id="download" class="wrap">
       <h2 data-i18n="dl.title">Download</h2>
-      <p class="sub" data-i18n="dl.sub">Choose the file for your computer. Both are free.</p>
+      <p class="sub" data-i18n="dl.sub">Choose the file for your system. All of them are free.</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -63,29 +64,29 @@
             </tr>
           </thead>
           <tbody>
-            <tr class="os-windows" data-needs="Salaat-Setup.exe">
+            <tr class="os-windows" data-needs="Salaat-Windows-x64-Installer.exe">
               <td><strong>Windows 10 / 11</strong><br><span class="muted">64-bit</span></td>
               <td>
-                <a class="btn primary" data-asset="Salaat-Setup.exe" href="#"><span data-i18n="dl.installer">Installer</span> <code>Salaat-Setup.exe</code></a>
+                <a class="btn primary" data-asset="Salaat-Windows-x64-Installer.exe" href="#"><span data-i18n="dl.installer">Installer</span> <code>Salaat-Windows-x64-Installer.exe</code></a>
                 <span class="tag" data-i18n="dl.recommended">Recommended</span><br>
-                <a class="btn" data-asset="Salaat-windows-x64.zip" href="#"><span data-i18n="dl.portable">Portable ZIP</span> <code>Salaat-windows-x64.zip</code></a>
-                <a class="link" data-asset="SHA256SUMS.txt" href="#">SHA256SUMS.txt</a>
+                <a class="btn" data-asset="Salaat-Windows-x64-Portable.zip" href="#"><span data-i18n="dl.portable">Portable ZIP</span> <code>Salaat-Windows-x64-Portable.zip</code></a>
+                <a class="link" data-asset="Salaat-Checksums-SHA256.txt" href="#"><span data-i18n="dl.checksums">Checksums</span> <code>Salaat-Checksums-SHA256.txt</code></a>
               </td>
               <td><span class="ok" data-i18n="dl.available">Available</span></td>
             </tr>
-            <tr class="os-mac" data-needs="Salaat-macos.zip">
+            <tr class="os-mac" data-needs="Salaat-macOS.zip">
               <td><strong>macOS</strong><br><span class="muted">10.15+</span></td>
               <td class="when-available">
-                <a class="btn" data-asset="Salaat-macos.zip" href="#"><code>Salaat-macos.zip</code></a>
+                <a class="btn" data-asset="Salaat-macOS.zip" href="#"><code>Salaat-macOS.zip</code></a>
                 <p class="muted small" data-i18n="dl.machow">Unzip it and move Salaat to Applications. It is not notarised yet, so the first time right-click it and choose Open.</p>
               </td>
               <td class="when-missing muted">—</td>
               <td><span class="ok when-available" data-i18n="dl.available3">Available</span><span class="soon when-missing" data-i18n="dl.soon">Not available yet</span></td>
             </tr>
-            <tr class="os-linux" data-needs="Salaat-linux-x64.tar.gz">
+            <tr class="os-linux" data-needs="Salaat-Linux-x64.tar.gz">
               <td><strong>Linux</strong><br><span class="muted">x64</span></td>
               <td class="when-available">
-                <a class="btn" data-asset="Salaat-linux-x64.tar.gz" href="#"><code>Salaat-linux-x64.tar.gz</code></a>
+                <a class="btn" data-asset="Salaat-Linux-x64.tar.gz" href="#"><code>Salaat-Linux-x64.tar.gz</code></a>
                 <p class="muted small" data-i18n="dl.linuxhow">Unpack it anywhere and run salaat. The tray icon needs AppIndicator support (standard on Ubuntu).</p>
               </td>
               <td class="when-missing muted">—</td>
@@ -99,10 +100,10 @@
               </td>
               <td><span class="ok" data-i18n="dl.available5">Available</span></td>
             </tr>
-            <tr class="os-android" data-needs="Salaat-android.apk">
+            <tr class="os-android" data-needs="Salaat-Android.apk">
               <td><strong>Android</strong><br><span class="muted" data-i18n="dl.androidver">Android 7 or later</span></td>
               <td class="when-available">
-                <a class="btn primary" data-asset="Salaat-android.apk" href="#"><span data-i18n="dl.apk">Install file</span> <code>Salaat-android.apk</code></a>
+                <a class="btn primary" data-asset="Salaat-Android.apk" href="#"><span data-i18n="dl.apk">Install file</span> <code>Salaat-Android.apk</code></a>
                 <details class="more small-more">
                   <summary data-i18n="dl.apkhow">How to install the APK</summary>
                   <p data-i18n="dl.apkhowbody">Open the downloaded file on the phone. Android asks to allow installing apps from your browser or file manager: allow it once, then press Install. On first start, allow notifications so the azan can sound while the app is closed, and allow "Alarms &amp; reminders" when the app asks, so it comes at the exact minute.</p>
@@ -115,22 +116,23 @@
           </tbody>
         </table>
       </div>
-      <p class="muted small" data-i18n="dl.note">Only Windows is supported at the moment. If you need another system, say so on the project page so it can be planned.</p>
+      <p class="muted small" data-i18n="dl.note">Windows and Android are tested on real devices. The Linux and macOS versions are built with every release but have not been tried on real machines yet; if something does not work there, please report it on the project page.</p>
       <p class="small"><a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/issues" data-i18n="dl.request">Ask for another system</a> ·
-        <a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/releases" data-i18n="dl.all">All versions</a></p>
+        <a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/releases" data-i18n="dl.all">All versions</a> ·
+        <a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/blob/main/CODE_SIGNING_POLICY.md" data-i18n="dl.signing">Code signing policy</a></p>
     </section>
 
     <section id="install" class="wrap">
       <h2 data-i18n="in.title">Install in four steps</h2>
       <ol class="steps">
-        <li><strong data-i18n="in.s1t">Download</strong><p data-i18n="in.s1">Press the Download button and save <code>Salaat-Setup.exe</code>.</p></li>
-        <li><strong data-i18n="in.s2t">Open the file</strong><p data-i18n="in.s2">Windows may say "Windows protected your PC" because the program is new and not signed yet. Press <b>More info</b>, then <b>Run anyway</b>. You can compare the checksum with <code>SHA256SUMS.txt</code> first.</p></li>
+        <li><strong data-i18n="in.s1t">Download</strong><p data-i18n="in.s1">Press the Download button and save <code>Salaat-Windows-x64-Installer.exe</code>.</p></li>
+        <li><strong data-i18n="in.s2t">Open the file</strong><p data-i18n="in.s2">Windows may say "Windows protected your PC" because the program is new and not signed yet. Press <b>More info</b>, then <b>Run anyway</b>. You can compare the checksum with <code>Salaat-Checksums-SHA256.txt</code> first.</p></li>
         <li><strong data-i18n="in.s3t">Install</strong><p data-i18n="in.s3">Press Next. No administrator rights are needed. You can tick "Start with Windows" here or later in the settings.</p></li>
         <li><strong data-i18n="in.s4t">Choose language and city</strong><p data-i18n="in.s4">The first start asks for your language (eight are offered), your city and an azan sound. For a city outside Iran choose <b>Any city in the world</b> and search by name (for example "Mumbai, India"). The internet is needed once for that search; afterwards the app works offline.</p></li>
       </ol>
       <details class="more">
         <summary data-i18n="in.portable">Portable version (no installer)</summary>
-        <p data-i18n="in.portablebody">Download <code>Salaat-windows-x64.zip</code>, extract it to any folder and run <code>salaat.exe</code>. Settings are kept in <code>%APPDATA%\Salaat\Salaat</code>.</p>
+        <p data-i18n="in.portablebody">Download <code>Salaat-Windows-x64-Portable.zip</code>, extract it to any folder and run <code>salaat.exe</code>. Settings are kept in <code>%APPDATA%\Salaat\Salaat</code>.</p>
       </details>
       <details class="more">
         <summary data-i18n="in.after">After installing</summary>
@@ -183,8 +185,10 @@
   <footer class="foot">
     <div class="wrap">
       <span>Salaat | Aviny Prayer Times</span> ·
+      <span data-i18n="ft.font">Font: Vazirmatn (SIL Open Font License)</span> ·
       <a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/blob/main/CHANGELOG.md" data-i18n="ft.changes">What is new</a> ·
-      <a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/blob/main/LICENSE" data-i18n="ft.licence">MIT licence</a>
+      <a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/blob/main/LICENSE" data-i18n="ft.licence">MIT licence</a> ·
+      <a class="link" href="https://github.com/Amin-Mashayekhan/Salaat-Aviny-Prayer-Times/blob/main/CODE_SIGNING_POLICY.md" data-i18n="ft.signing">Code signing policy</a>
     </div>
   </footer>
 

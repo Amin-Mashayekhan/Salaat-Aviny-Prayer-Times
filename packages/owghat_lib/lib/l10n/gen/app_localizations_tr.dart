@@ -61,7 +61,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'Uygulamayla gelen sesler (varsayılan ezan ve hatırlatma zili) üretilmiş basit yer tutucu seslerdir; kimseye ait kayıt değildir ve CC0 ile yayımlanmıştır. Kendi ezan sesinizi Ayarlar bölümünden seçebilirsiniz.';
+      'Varsayılan ezan bir ses kaydıdır. Uyandırma melodisi ve hatırlatma zili ise üretilmiş basit seslerdir ve CC0 ile yayımlanmıştır. Kendi ezan sesinizi Ayarlar bölümünden seçebilirsiniz.';
 
   @override
   String get aboutTagline =>
@@ -340,6 +340,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'Kopyalanamadı.';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'Uyarı: $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -678,6 +683,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get navWakeUp => 'Uyandırma';
 
   @override
+  String get notifAlertFailed => 'Uyarı sesi çalınamadı.';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'Uyarı ses dosyası bulunamadı; varsayılan ses çalındı.';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -737,6 +749,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingBack => 'Geri';
+
+  @override
+  String get onboardingChooseAzan => 'Kendi ezanınızı seçin…';
 
   @override
   String get onboardingCityBody => 'Şehrinizi arayın veya bir ilden seçin.';
@@ -1172,6 +1187,21 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'Sürüm, lisanslar ve tanılama sayfası bu bölümde görünür.';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return '$time uyarısı';
+  }
+
+  @override
+  String get settingsAlertVolume => 'Bu uyarının ses düzeyi';
+
+  @override
+  String get settingsAlertsHelp =>
+      'Bu vakitlerin ezanı yoktur. Uyarı açıkken o vakitte sesi çalar ve bir bildirim görünür. Hızlı sessize alma ve genel ses düzeyi uyarılar için de geçerlidir; ezanın ana anahtarı ise onları etkilemez.';
+
+  @override
+  String get settingsAlertsTitle => 'Güneş, güneş batışı ve gece yarısı';
 
   @override
   String get settingsAppAutostart => 'Windows ile başlat';
@@ -1661,6 +1691,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'Hatırlatma yalnızca o vaktin ezanı veya uyarısı açıkken gelir.';
+
+  @override
   String get settingsRemChime => 'Yumuşak zil';
 
   @override
@@ -1682,6 +1716,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return 'Ezandan $minutes dk önce';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes dk önce';
   }
 
   @override
@@ -1966,6 +2005,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trayMenuShow => 'Pencereyi göster';
 
   @override
+  String get trayMenuStopAlert => 'Uyarıyı durdur';
+
+  @override
   String get trayMenuStopAzan => 'Ezanı durdur';
 
   @override
@@ -2247,7 +2289,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get wakeSleepNow => 'Şimdi uyut';
 
   @override
-  String get wakeSoundDefault => 'Varsayılan ezan sesi';
+  String get wakeSoundDefault => 'Varsayılan melodi';
 
   @override
   String wakeSoundFile(String name) {

@@ -136,6 +136,103 @@ void main() {
     });
   });
 
+  group('Reminders before sunrise, sunset and midnight', () {
+    testWidgets('have their own rows and their own numbers', (tester) async {
+      final rig = await open(tester, SettingsSection.reminders);
+      expect(k('set-reminder-alerts'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: k('set-reminder-row-sunrise'),
+          matching: find.text('Off'),
+        ),
+        findsOneWidget,
+      );
+      await typeKey(tester, 'set-reminder-sunrise-field', '15');
+      expect(rig.settings.reminders.minutesFor(Prayer.sunrise), 15);
+      expect(
+        find.descendant(
+          of: k('set-reminder-row-sunrise'),
+          matching: find.text('15 min before'),
+        ),
+        findsOneWidget,
+      );
+      await tapKey(tester, 'set-reminder-midnight-inc');
+      expect(rig.settings.reminders.minutesFor(Prayer.midnight), 1);
+      await typeKey(tester, 'set-reminder-sunset-field', '61');
+      expect(rig.settings.reminders.minutesFor(Prayer.sunset), 0);
+      // The prayers are untouched.
+      expect(
+        rig.settings.reminders.minutesBefore,
+        ReminderSettings.defaultMinutes,
+      );
+    });
+  });
+
+  group('Alerts of sunrise, sunset and midnight', () {
+    testWidgets('each has the card of an azan: switch, sound, volume, '
+        'preview', (tester) async {
+      final rig = await open(tester, SettingsSection.azan);
+      expect(k('set-alerts-intro'), findsOneWidget);
+      expect(rig.settings.azan.enabledAlerts, isEmpty);
+      expect(
+        find.descendant(
+          of: k('set-azan-card-sunset'),
+          matching: find.text('Default melody'),
+        ),
+        findsOneWidget,
+      );
+      expect(k('set-azan-default-sunset'), findsNothing);
+
+      await tapSwitch(tester, 'set-azan-enabled-sunset');
+      expect(rig.settings.azan.enabledAlerts, {Prayer.sunset});
+      await tapSwitch(tester, 'set-azan-enabled-midnight');
+      expect(rig.settings.azan.enabledAlerts, {Prayer.sunset, Prayer.midnight});
+      await tapSwitch(tester, 'set-azan-enabled-midnight');
+      expect(rig.settings.azan.enabledAlerts, {Prayer.sunset});
+      // The azan of the prayers is untouched.
+      expect(rig.settings.azan.perPrayer, AzanSettings.defaultPerPrayer);
+
+      rig.dialogs.soundPath = r'C:\Sounds\birds.mp3';
+      await tapKey(tester, 'set-azan-pick-sunset');
+      const picked = SoundRef.file(r'C:\Sounds\birds.mp3');
+      expect(rig.settings.azan.alertOf(Prayer.sunset).sound, picked);
+      expect(rig.settings.azan.alertOf(Prayer.sunset).enabled, isTrue);
+      expect(rig.settings.azan.alertOf(Prayer.sunrise).sound, SoundRef.melody);
+      expect(find.textContaining('birds.mp3'), findsOneWidget);
+
+      await tapKey(tester, 'set-azan-preview-sunset');
+      expect(rig.audio.plays.single.sound, picked);
+      // Master volume 0.6 times the alert volume 1.
+      expect(rig.audio.plays.single.volume, closeTo(0.6, 1e-9));
+      await tapKey(tester, 'set-azan-stop-sunset');
+
+      await tapKey(tester, 'set-azan-default-sunset');
+      expect(rig.settings.azan.alertOf(Prayer.sunset).sound, SoundRef.melody);
+      expect(rig.settings.azan.sharedSound, SoundRef.defaultAzan);
+    });
+
+    testWidgets('a missing sound file falls back to the melody, never to '
+        'the azan, and says so', (tester) async {
+      final rig = await open(tester, SettingsSection.azan);
+      rig.dialogs.soundPath = '/missing/birds.mp3';
+      await tapKey(tester, 'set-azan-pick-midnight');
+      rig.audio.failing.add(const SoundRef.file('/missing/birds.mp3'));
+      await tapKey(tester, 'set-azan-preview-midnight');
+      expect(rig.audio.plays.last.sound, SoundRef.melody);
+      expect(
+        rig.audio.plays.map((p) => p.sound),
+        isNot(contains(SoundRef.defaultAzan)),
+      );
+      expect(
+        find.descendant(
+          of: k('set-azan-note-midnight'),
+          matching: find.textContaining('alert sound file'),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('Azan', () {
     testWidgets('master switch, volume and fade-in', (tester) async {
       final rig = await open(tester, SettingsSection.azan);

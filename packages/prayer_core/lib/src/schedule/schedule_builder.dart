@@ -32,8 +32,11 @@ class ScheduleBuilder {
   ///
   /// - [instantsByDate]: UTC instant of every prayer that occurs, per date.
   /// - [azanEnabled]: prayers whose azan is switched on.
-  /// - [reminderMinutes]: minutes before the azan; 0 or missing means off.
-  ///   Reminders exist only for prayers whose azan is enabled.
+  /// - [alertEnabled]: times without an azan (`Prayer.hasAlert`) whose
+  ///   alert is switched on.
+  /// - [reminderMinutes]: minutes before the azan or alert; 0 or missing
+  ///   means off. Reminders exist only for prayers whose azan, and times
+  ///   whose alert, is enabled.
   /// - [alarms]: resolved wake-up alarm occurrences.
   /// - [rolloverByDate]: instant of the day-rollover marker per date.
   ///
@@ -41,6 +44,7 @@ class ScheduleBuilder {
   List<ScheduledEvent> build({
     required Map<CivilDate, Map<Prayer, DateTime>> instantsByDate,
     required Set<Prayer> azanEnabled,
+    Set<Prayer> alertEnabled = const {},
     Map<Prayer, int> reminderMinutes = const {},
     List<AlarmOccurrence> alarms = const [],
     Map<CivilDate, DateTime> rolloverByDate = const {},
@@ -49,10 +53,17 @@ class ScheduleBuilder {
     for (final dayEntry in instantsByDate.entries) {
       for (final entry in dayEntry.value.entries) {
         final prayer = entry.key;
-        if (!prayer.hasAzan || !azanEnabled.contains(prayer)) continue;
+        final EventKind kind;
+        if (prayer.hasAzan && azanEnabled.contains(prayer)) {
+          kind = EventKind.azan;
+        } else if (prayer.hasAlert && alertEnabled.contains(prayer)) {
+          kind = EventKind.timeAlert;
+        } else {
+          continue;
+        }
         events.add(
           ScheduledEvent(
-            kind: EventKind.azan,
+            kind: kind,
             instantUtc: entry.value,
             date: dayEntry.key,
             prayer: prayer,

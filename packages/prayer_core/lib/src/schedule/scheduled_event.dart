@@ -15,6 +15,10 @@ enum EventKind {
 
   /// A new civil day began: rebuild the schedule.
   dayRollover,
+
+  /// Sound the alert of a time that has no azan: sunrise, sunset or
+  /// Islamic midnight.
+  timeAlert,
 }
 
 /// Something that must happen at a UTC instant.
@@ -39,13 +43,14 @@ class ScheduledEvent {
   /// The civil date, in the location's zone, this event belongs to.
   final CivilDate date;
 
-  /// The prayer, for [EventKind.azan] and [EventKind.reminder].
+  /// The prayer or time, for [EventKind.azan], [EventKind.timeAlert] and
+  /// [EventKind.reminder].
   final Prayer? prayer;
 
   /// The alarm id, for [EventKind.wakeAlarm].
   final String? alarmId;
 
-  /// For a reminder: the instant of the azan it announces.
+  /// For a reminder: the instant of the azan or alert it announces.
   final DateTime? relatedInstantUtc;
 
   /// Stable identity: `<kind>:<prayer or alarm id>:<yyyy-MM-dd>`.

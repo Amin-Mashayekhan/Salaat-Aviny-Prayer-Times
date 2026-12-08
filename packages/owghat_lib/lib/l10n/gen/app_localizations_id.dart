@@ -61,7 +61,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'Suara bawaan (azan bawaan dan denting pengingat) hanyalah placeholder sederhana buatan komputer, bukan rekaman siapa pun, dan dirilis di bawah CC0. Pilih suara azan Anda sendiri di Pengaturan.';
+      'Azan bawaan adalah sebuah rekaman. Melodi pembangun dan denting pengingat adalah suara sederhana buatan komputer yang dirilis di bawah CC0. Anda dapat memilih suara azan sendiri di Pengaturan.';
 
   @override
   String get aboutTagline =>
@@ -342,6 +342,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'Tidak dapat disalin.';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'Peringatan: $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -681,6 +686,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get navWakeUp => 'Bangun';
 
   @override
+  String get notifAlertFailed => 'Suara peringatan tidak dapat diputar.';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'Berkas suara peringatan tidak ditemukan; suara bawaan diputar.';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -739,6 +751,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingBack => 'Kembali';
+
+  @override
+  String get onboardingChooseAzan => 'Pilih azan Anda sendiri…';
 
   @override
   String get onboardingCityBody =>
@@ -1176,6 +1191,21 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'Versi, lisensi, dan halaman diagnostik muncul di bagian ini.';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return 'Peringatan $time';
+  }
+
+  @override
+  String get settingsAlertVolume => 'Volume peringatan ini';
+
+  @override
+  String get settingsAlertsHelp =>
+      'Waktu-waktu ini tidak memiliki azan. Jika peringatan dinyalakan, suaranya diputar pada waktu itu dan sebuah notifikasi muncul. Bisu cepat dan volume keseluruhan juga berlaku untuk peringatan; sakelar utama azan tidak memengaruhinya.';
+
+  @override
+  String get settingsAlertsTitle => 'Terbit, terbenam, dan tengah malam syari';
 
   @override
   String get settingsAppAutostart => 'Mulai bersama Windows';
@@ -1664,6 +1694,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'Pengingat hanya datang jika azan atau peringatan waktu itu dinyalakan.';
+
+  @override
   String get settingsRemChime => 'Denting lembut';
 
   @override
@@ -1685,6 +1719,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return '$minutes mnt sebelum azan';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes mnt sebelumnya';
   }
 
   @override
@@ -1968,6 +2007,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get trayMenuShow => 'Tampilkan jendela';
 
   @override
+  String get trayMenuStopAlert => 'Hentikan peringatan';
+
+  @override
   String get trayMenuStopAzan => 'Hentikan azan';
 
   @override
@@ -2248,7 +2290,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get wakeSleepNow => 'Tidur sekarang';
 
   @override
-  String get wakeSoundDefault => 'Suara azan bawaan';
+  String get wakeSoundDefault => 'Melodi bawaan';
 
   @override
   String wakeSoundFile(String name) {

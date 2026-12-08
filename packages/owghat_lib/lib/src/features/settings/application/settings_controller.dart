@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:owghat_lib/src/features/locations/domain/saved_location.dart';
 import 'package:owghat_lib/src/features/settings/data/settings_repository.dart';
 import 'package:owghat_lib/src/features/settings/domain/app_settings.dart';
+import 'package:owghat_lib/src/features/settings/domain/sound_ref.dart';
 import 'package:owghat_lib/src/features/wake_alarm/domain/wake_alarm.dart';
 import 'package:prayer_core/prayer_core.dart';
 
@@ -229,20 +230,50 @@ class SettingsController extends Notifier<AppSettings> {
     return null;
   }
 
+  /// Settings of the alert of one time without an azan: sunrise, sunset or
+  /// Islamic midnight.
+  SettingsFailure? setTimeAlert(Prayer time, PrayerAzan value) {
+    if (!time.hasAlert) return SettingsFailure.invalid;
+    if (value.volume < 0 || value.volume > 1) return SettingsFailure.outOfRange;
+    state = state.copyWith(
+      azan: state.azan.copyWith(
+        timeAlerts: {...state.azan.timeAlerts, time: value},
+      ),
+    );
+    return null;
+  }
+
+  /// The same azan sound for all five prayers (the first-run page). Whether
+  /// each azan is on, and its volume, stay as they are.
+  void setAzanSound(SoundRef sound) => state = state.copyWith(
+    azan: state.azan.copyWith(
+      perPrayer: {
+        for (final entry in state.azan.perPrayer.entries)
+          entry.key: entry.value.copyWith(sound: sound),
+      },
+    ),
+  );
+
   /// Sets or clears the quick mute.
   void setMute(MuteSetting mute) =>
       state = state.copyWith(azan: state.azan.copyWith(mute: mute));
 
-  /// Reminder lead time of one prayer in minutes (0 = off).
+  /// Reminder lead time, in minutes (0 = off), of one prayer or of sunrise,
+  /// sunset or Islamic midnight.
   SettingsFailure? setReminderMinutes(Prayer prayer, int minutes) {
-    if (!prayer.hasAzan) return SettingsFailure.invalid;
+    if (!prayer.hasAzan && !prayer.hasAlert) return SettingsFailure.invalid;
     if (minutes < 0 || minutes > ReminderSettings.maxMinutes) {
       return SettingsFailure.outOfRange;
     }
+    final reminders = state.reminders;
     state = state.copyWith(
-      reminders: state.reminders.copyWith(
-        minutesBefore: {...state.reminders.minutesBefore, prayer: minutes},
-      ),
+      reminders: prayer.hasAzan
+          ? reminders.copyWith(
+              minutesBefore: {...reminders.minutesBefore, prayer: minutes},
+            )
+          : reminders.copyWith(
+              alertMinutes: {...reminders.alertMinutes, prayer: minutes},
+            ),
     );
     return null;
   }

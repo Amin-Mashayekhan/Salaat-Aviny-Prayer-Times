@@ -61,7 +61,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get aboutSoundNote =>
-      'Daxili səslər (standart azan və xatırlatma zəngi) sadə şəkildə yaradılmış nümunələrdir, heç kimin səsyazısı deyil və CC0 altında yayımlanır. Parametrlərdən öz azan səsinizi seçin.';
+      'Standart azan səsyazısıdır. Oyatma melodiyası və xatırlatma zəngi isə sadə şəkildə yaradılmış səslərdir və CC0 altında yayımlanır. Parametrlərdən öz azan səsinizi seçə bilərsiniz.';
 
   @override
   String get aboutTagline =>
@@ -342,6 +342,11 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get diagCopyFailed => 'Kopyalamaq mümkün olmadı.';
+
+  @override
+  String diagEventAlert(String time) {
+    return 'Xəbərdarlıq: $time';
+  }
 
   @override
   String diagEventAzan(String prayer) {
@@ -681,6 +686,13 @@ class AppLocalizationsAz extends AppLocalizations {
   String get navWakeUp => 'Oyanma';
 
   @override
+  String get notifAlertFailed => 'Xəbərdarlıq səsi səsləndirilə bilmədi.';
+
+  @override
+  String get notifAlertSoundFallback =>
+      'Xəbərdarlıq səs faylı tapılmadı; standart səs səsləndirildi.';
+
+  @override
   String notifAzanBody(String place, String time) {
     return '$place · $time';
   }
@@ -740,6 +752,9 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get onboardingBack => 'Geri';
+
+  @override
+  String get onboardingChooseAzan => 'Öz azanınızı seçin…';
 
   @override
   String get onboardingCityBody => 'Şəhərinizi axtarın və ya əyalətdən seçin.';
@@ -1178,6 +1193,21 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get settingsAboutPlaceholder =>
       'Versiya, lisenziyalar və diaqnostika səhifəsi bu bölmədə görünür.';
+
+  @override
+  String settingsAlertSwitch(String time) {
+    return '$time xəbərdarlığı';
+  }
+
+  @override
+  String get settingsAlertVolume => 'Bu xəbərdarlığın səs səviyyəsi';
+
+  @override
+  String get settingsAlertsHelp =>
+      'Bu vaxtların azanı yoxdur. Xəbərdarlıq açıqdırsa, həmin vaxt onun səsi səslənir və bildiriş görünür. Sürətli səssiz və ümumi səs səviyyəsi xəbərdarlıqlara da aiddir; azanın əsas açarı isə onlara təsir etmir.';
+
+  @override
+  String get settingsAlertsTitle => 'Günəş, gün batımı və gecə yarısı';
 
   @override
   String get settingsAppAutostart => 'Windows ilə başlasın';
@@ -1667,6 +1697,10 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
+  String get settingsRemAlertNote =>
+      'Xatırlatma yalnız həmin vaxtın azanı və ya xəbərdarlığı açıq olanda gəlir.';
+
+  @override
   String get settingsRemChime => 'Yumşaq zəng';
 
   @override
@@ -1688,6 +1722,11 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String settingsRemSummary(String minutes) {
     return 'Azandan $minutes dəq əvvəl';
+  }
+
+  @override
+  String settingsRemSummaryAlert(String minutes) {
+    return '$minutes dəq əvvəl';
   }
 
   @override
@@ -1972,6 +2011,9 @@ class AppLocalizationsAz extends AppLocalizations {
   String get trayMenuShow => 'Pəncərəni göstər';
 
   @override
+  String get trayMenuStopAlert => 'Xəbərdarlığı dayandır';
+
+  @override
   String get trayMenuStopAzan => 'Azanı dayandır';
 
   @override
@@ -2253,7 +2295,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get wakeSleepNow => 'İndi yuxu rejiminə keç';
 
   @override
-  String get wakeSoundDefault => 'Standart azan səsi';
+  String get wakeSoundDefault => 'Standart melodiya';
 
   @override
   String wakeSoundFile(String name) {

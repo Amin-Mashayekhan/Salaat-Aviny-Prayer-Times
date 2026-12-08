@@ -145,6 +145,7 @@ String buildDiagnosticsReport({
     final event = events[i];
     final name = switch (event.kind) {
       EventKind.azan => 'azan ${event.prayer?.name ?? ''}',
+      EventKind.timeAlert => 'alert ${event.prayer?.name ?? ''}',
       EventKind.reminder => 'reminder ${event.prayer?.name ?? ''}',
       EventKind.wakeAlarm => 'wake-up alarm',
       EventKind.dayRollover => 'day rollover',

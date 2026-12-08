@@ -15,7 +15,7 @@
   "aboutOpen": "Open",
   "aboutOpenFailed": "Could not be opened. Copy the address and paste it into your browser or mail program.",
   "aboutPhoneNote": "Calls and text messages only from Iran. From outside Iran, please use Telegram.",
-  "aboutSoundNote": "The bundled sounds (the default azan and the reminder chime) are simple generated placeholders, not recordings of anyone, released under CC0. Choose your own azan sound in Settings.",
+  "aboutSoundNote": "The default azan is a recording. The wake-up melody and the reminder chime are simple generated sounds, released under CC0. You can choose your own azan sound in Settings.",
   "aboutTagline": "Prayer times and azan for Windows. Works offline, with no ads, no account and no tracking.",
   "aboutTitle": "About",
   "aboutVersion": "Version {version}",
@@ -158,6 +158,14 @@
   "diagCopied": "Copied to the clipboard. It has no names and no exact coordinates.",
   "diagCopy": "Copy diagnostics",
   "diagCopyFailed": "Could not copy.",
+  "diagEventAlert": "Alert: {time}",
+  "@diagEventAlert": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "diagEventAzan": "Azan: {prayer}",
   "@diagEventAzan": {
     "placeholders": {
@@ -481,6 +489,8 @@
   "navSettings": "Settings",
   "navTimetable": "Timetable",
   "navWakeUp": "Wake-up",
+  "notifAlertFailed": "The alert sound could not be played.",
+  "notifAlertSoundFallback": "The alert sound file was not found; the default sound was played.",
   "notifAzanBody": "{place} · {time}",
   "@notifAzanBody": {
     "placeholders": {
@@ -547,6 +557,7 @@
   "onboardingAzanTitle": "Azan and start-up",
   "onboardingAzanTitleOnly": "Azan sound",
   "onboardingBack": "Back",
+  "onboardingChooseAzan": "Choose your own azan…",
   "onboardingCityBody": "Search for your city or pick it from a province.",
   "onboardingCityNone": "No city found.",
   "onboardingCitySearchHint": "Search for a city",
@@ -794,6 +805,17 @@
   "qiblaTabMap": "Map",
   "qiblaTitle": "Qibla",
   "settingsAboutPlaceholder": "Version, licences and the diagnostics page appear in this section.",
+  "settingsAlertSwitch": "{time} alert",
+  "@settingsAlertSwitch": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAlertVolume": "Volume of this alert",
+  "settingsAlertsHelp": "These times have no azan. With an alert switched on, its sound plays at that time and a notification appears. Quick mute and the overall volume apply to alerts too; the master azan switch does not.",
+  "settingsAlertsTitle": "Sunrise, sunset and midnight",
   "settingsAppAutostart": "Start with Windows",
   "settingsAppAutostartHelp": "The app starts quietly next to the clock when you sign in to Windows.",
   "settingsAppCloseToTray": "Close to the tray",
@@ -1076,6 +1098,7 @@
       }
     }
   },
+  "settingsRemAlertNote": "A reminder comes only when the azan or alert of that time is switched on.",
   "settingsRemChime": "Soft chime",
   "settingsRemChimeHelp": "A soft chime plays with the reminder notification.",
   "settingsRemChimeTest": "Play a sample",
@@ -1090,6 +1113,14 @@
   "settingsRemIndependent": "Turning reminders off never affects the azan.",
   "settingsRemSummary": "{minutes} min before the azan",
   "@settingsRemSummary": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemSummaryAlert": "{minutes} min before",
+  "@settingsRemSummaryAlert": {
     "placeholders": {
       "minutes": {
         "type": "String"
@@ -1260,6 +1291,7 @@
   "trayMenuQuit": "Quit",
   "trayMenuSettings": "Settings",
   "trayMenuShow": "Show window",
+  "trayMenuStopAlert": "Stop alert",
   "trayMenuStopAzan": "Stop azan",
   "trayMuteCancel": "Cancel mute",
   "trayMuteHours": "{n} h",
@@ -1441,7 +1473,7 @@
   "wakeSaveFailed": "These values could not be saved. Check the time and the days.",
   "wakeSleepHint": "The PC goes to sleep after a five-second countdown that you can cancel.",
   "wakeSleepNow": "Sleep now",
-  "wakeSoundDefault": "Default azan sound",
+  "wakeSoundDefault": "Default melody",
   "wakeSoundFile": "File: {name}",
   "@wakeSoundFile": {
     "placeholders": {

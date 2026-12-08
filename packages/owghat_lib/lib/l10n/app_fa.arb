@@ -15,7 +15,7 @@
   "aboutOpen": "باز کردن",
   "aboutOpenFailed": "باز نشد. نشانی را کپی کنید و در مرورگر یا برنامه‌ی ایمیل خود بگذارید.",
   "aboutPhoneNote": "تماس و پیامک فقط از داخل ایران. از خارج از ایران فقط تلگرام.",
-  "aboutSoundNote": "صداهای همراه برنامه (اذان پیش‌فرض و زنگ یادآوری) نمونه‌هایی ساده و ساختگی‌اند، ضبط هیچ مؤذنی نیستند و با مجوز CC0 منتشر شده‌اند. صدای اذان دلخواه خود را از بخش تنظیمات انتخاب کنید.",
+  "aboutSoundNote": "اذان پیش‌فرض برنامه یک اذان ضبط‌شده است. نوای بیدارباش و زنگ یادآوری صداهایی ساده و ساختگی‌اند که با مجوز CC0 منتشر شده‌اند. اذان دلخواه خود را می‌توانید از بخش تنظیمات انتخاب کنید.",
   "aboutTagline": "اوقات شرعی و اذان برای ویندوز؛ بدون اینترنت، بدون تبلیغ، بدون حساب کاربری و بدون ردیابی.",
   "aboutTitle": "درباره",
   "aboutVersion": "نسخه‌ی {version}",
@@ -158,6 +158,14 @@
   "diagCopied": "رونوشت شد. نام، مکان دقیق و مختصات دقیق در آن نیست.",
   "diagCopy": "رونوشت عیب‌یابی",
   "diagCopyFailed": "رونوشت انجام نشد.",
+  "diagEventAlert": "هشدار {time}",
+  "@diagEventAlert": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "diagEventAzan": "{prayer}",
   "@diagEventAzan": {
     "placeholders": {
@@ -481,6 +489,8 @@
   "navSettings": "تنظیمات",
   "navTimetable": "جدول ماهانه",
   "navWakeUp": "بیدارباش",
+  "notifAlertFailed": "پخش صدای هشدار ممکن نشد.",
+  "notifAlertSoundFallback": "فایل صدای هشدار پیدا نشد؛ صدای پیش‌فرض پخش شد.",
   "notifAzanBody": "{place} · {time}",
   "@notifAzanBody": {
     "placeholders": {
@@ -547,6 +557,7 @@
   "onboardingAzanTitle": "اذان و شروع برنامه",
   "onboardingAzanTitleOnly": "صدای اذان",
   "onboardingBack": "قبلی",
+  "onboardingChooseAzan": "انتخاب اذان دلخواه…",
   "onboardingCityBody": "شهر خود را جستجو کنید یا از فهرست استان‌ها انتخاب کنید.",
   "onboardingCityNone": "شهری پیدا نشد.",
   "onboardingCitySearchHint": "جستجوی شهر",
@@ -794,6 +805,17 @@
   "qiblaTabMap": "نقشه",
   "qiblaTitle": "قبله",
   "settingsAboutPlaceholder": "نسخه، مجوزها و صفحه‌ی عیب‌یابی در این بخش نمایش داده می‌شود.",
+  "settingsAlertSwitch": "هشدار {time}",
+  "@settingsAlertSwitch": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAlertVolume": "بلندی این هشدار",
+  "settingsAlertsHelp": "این وقت‌ها اذان ندارند. اگر هشدار روشن باشد، سرِ همان وقت صدای آن پخش می‌شود و اعلانی می‌آید. «بی‌صدا» و بلندی کلی روی هشدارها هم اثر دارد، اما کلید اصلی اذان بر آن‌ها اثری ندارد.",
+  "settingsAlertsTitle": "طلوع، غروب و نیمه‌شب شرعی",
   "settingsAppAutostart": "اجرا با ویندوز",
   "settingsAppAutostartHelp": "برنامه با ورود به ویندوز بی‌سروصدا در کنار ساعت اجرا می‌شود.",
   "settingsAppCloseToTray": "بستن پنجره به کنار ساعت",
@@ -1076,6 +1098,7 @@
       }
     }
   },
+  "settingsRemAlertNote": "یادآوری فقط وقتی می‌آید که اذان یا هشدارِ همان وقت روشن باشد.",
   "settingsRemChime": "صدای ملایم یادآوری",
   "settingsRemChimeHelp": "همراه اعلان یادآوری یک زنگ آرام پخش می‌شود.",
   "settingsRemChimeTest": "پخش نمونه",
@@ -1090,6 +1113,14 @@
   "settingsRemIndependent": "خاموش کردن یادآوری هرگز روی اذان اثر نمی‌گذارد.",
   "settingsRemSummary": "{minutes} دقیقه پیش از اذان",
   "@settingsRemSummary": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemSummaryAlert": "{minutes} دقیقه پیش از آن",
+  "@settingsRemSummaryAlert": {
     "placeholders": {
       "minutes": {
         "type": "String"
@@ -1260,6 +1291,7 @@
   "trayMenuQuit": "خروج",
   "trayMenuSettings": "تنظیمات",
   "trayMenuShow": "نمایش پنجره",
+  "trayMenuStopAlert": "توقف هشدار",
   "trayMenuStopAzan": "توقف اذان",
   "trayMuteCancel": "لغو بی‌صدا",
   "trayMuteHours": "{n} ساعت",
@@ -1441,7 +1473,7 @@
   "wakeSaveFailed": "این مقادیر ذخیره نشد. ساعت و روزها را بررسی کنید.",
   "wakeSleepHint": "رایانه پس از یک شمارش معکوس پنج‌ثانیه‌ای که می‌توانید لغو کنید، می‌خوابد.",
   "wakeSleepNow": "خواب",
-  "wakeSoundDefault": "صدای پیش‌فرض اذان",
+  "wakeSoundDefault": "نوای پیش‌فرض",
   "wakeSoundFile": "فایل: {name}",
   "@wakeSoundFile": {
     "placeholders": {

@@ -160,7 +160,8 @@ class _AlarmEditorDialogState extends ConsumerState<AlarmEditorDialog> {
     if (playing) {
       await playback.stop();
     } else {
-      await playback.preview(_sound, volume: _volume);
+      // Like the alarm itself, a missing file falls back to the melody.
+      await playback.preview(_sound, volume: _volume, azanFallback: false);
     }
   }
 
@@ -436,11 +437,11 @@ class _AlarmEditorDialogState extends ConsumerState<AlarmEditorDialog> {
                         label: Text(l10n.wakeChooseFile),
                         onPressed: _pickFile,
                       ),
-                      if (_sound != SoundRef.defaultAzan)
+                      if (_sound != SoundRef.melody)
                         OutlinedButton(
                           key: const Key('wake-ed-default'),
                           onPressed: () =>
-                              setState(() => _sound = SoundRef.defaultAzan),
+                              setState(() => _sound = SoundRef.melody),
                           child: Text(l10n.wakeUseDefault),
                         ),
                       FilledButton.tonalIcon(

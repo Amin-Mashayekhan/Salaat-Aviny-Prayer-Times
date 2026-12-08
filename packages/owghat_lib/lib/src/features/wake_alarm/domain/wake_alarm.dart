@@ -50,7 +50,7 @@ class WakeAlarm extends JsonValue {
     this.repeat = AlarmRepeat.daily,
     this.weekdays = const {},
     this.playSound = true,
-    this.sound = SoundRef.defaultAzan,
+    this.sound = SoundRef.melody,
     this.volume = 1,
     this.afterSound = AfterSound.nothing,
   });
@@ -84,7 +84,7 @@ class WakeAlarm extends JsonValue {
       ),
       weekdays: weekdays,
       playSound: Json.boolean(map['playSound'], fallback: true),
-      sound: SoundRef.parse(map['sound'] as String?),
+      sound: SoundRef.parse(map['sound'] as String?, fallback: SoundRef.melody),
       volume: Json.number(map['volume'], 1).clamp(0, 1),
       afterSound: Json.enumValue(
         AfterSound.values,

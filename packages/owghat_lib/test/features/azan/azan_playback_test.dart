@@ -164,6 +164,54 @@ void main() {
       expect(w.read(azanPlaybackProvider).playing, isTrue);
     });
 
+    test('when the bundled azan cannot be played the melody plays', () async {
+      final w = PlatformWorld(repo, settings: _settings());
+      addTearDown(w.dispose);
+      w.audio.failing.add(SoundRef.defaultAzan);
+      final result = await w
+          .read(azanPlaybackProvider.notifier)
+          .playAzan(Prayer.fajr);
+      expect(result, AzanPlayResult.playedFallback);
+      expect(w.audio.plays.map((p) => p.sound), [
+        SoundRef.defaultAzan,
+        SoundRef.melody,
+      ]);
+      expect(w.read(azanPlaybackProvider).playing, isTrue);
+    });
+
+    test('a missing file, then a failing azan: the melody plays', () async {
+      final w = PlatformWorld(repo, settings: _settings(sound: missing));
+      addTearDown(w.dispose);
+      w.audio.failing.addAll([missing, SoundRef.defaultAzan]);
+      final result = await w
+          .read(azanPlaybackProvider.notifier)
+          .playAzan(Prayer.fajr);
+      expect(result, AzanPlayResult.playedFallback);
+      expect(w.audio.plays.map((p) => p.sound), [
+        missing,
+        SoundRef.defaultAzan,
+        SoundRef.melody,
+      ]);
+    });
+
+    test('an asynchronous error of the bundled azan plays the melody, and '
+        'one of the melody ends the playback', () async {
+      final w = PlatformWorld(repo, settings: _settings());
+      addTearDown(w.dispose);
+      await w.read(azanPlaybackProvider.notifier).playAzan(Prayer.fajr);
+      w.audio.failPlayback();
+      await settle();
+      expect(w.audio.plays.map((p) => p.sound), [
+        SoundRef.defaultAzan,
+        SoundRef.melody,
+      ]);
+      expect(w.read(azanPlaybackProvider).playing, isTrue);
+      w.audio.failPlayback();
+      await settle();
+      expect(w.audio.plays, hasLength(2));
+      expect(w.read(azanPlaybackProvider), const AzanPlaybackState());
+    });
+
     test(
       'when even the default fails it reports failure and never throws',
       () async {

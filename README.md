@@ -14,15 +14,16 @@ plays the azan on time. It is a from-scratch rewrite, in Flutter, of the old *Av
 
 | System | File |
 |---|---|
-| Windows 10 / 11 (64-bit) | `Salaat-Setup.exe` (installer, recommended) or `Salaat-windows-x64.zip` (portable) |
-| Android 7 and later | `Salaat-android.apk` (from version 1.1.0) |
-| Linux (64-bit) | `Salaat-linux-x64.tar.gz` (from 1.1.0) |
-| macOS 10.15 and later | `Salaat-macos.zip` in release 1.1.0 only (not notarised: right-click > Open the first time); later releases do not include it for now, use the web version |
+| Windows 10 / 11 (64-bit) | `Salaat-Windows-x64-Installer.exe` (recommended) or `Salaat-Windows-x64-Portable.zip` (no installation) |
+| Android 7 and later | `Salaat-Android.apk` (from version 1.1.0) |
+| Linux (64-bit) | `Salaat-Linux-x64.tar.gz` (from 1.1.0) |
+| macOS 10.15 and later | `Salaat-macOS.zip` (from 1.1.0, not notarised: right-click > Open the first time) |
 | Any system, iPhone included | [the web version](https://amin-mashayekhan.github.io/Salaat-Aviny-Prayer-Times/app/) in the browser (the azan sounds while the page is open) |
 | iOS app | not available yet (needs an Apple developer account) |
 
 The installer is not code-signed yet, so Windows SmartScreen may warn on the first run: press
-**More info**, then **Run anyway**. `SHA256SUMS.txt` lets you check the download.
+**More info**, then **Run anyway**. Free signing through SignPath Foundation has been applied for; see the
+[Code signing policy](CODE_SIGNING_POLICY.md). `Salaat-Checksums-SHA256.txt` lets you check the download. Release 1.1.0 still uses the older names (`Salaat-Setup.exe`, `Salaat-windows-x64.zip`, `Salaat-android.apk`, `Salaat-linux-x64.tar.gz`, `Salaat-macos.zip`, `SHA256SUMS.txt`).
 
 ## Features
 
@@ -108,10 +109,17 @@ Mohammad Amin Mashayekhan (محمد امین مشایخان)
 | E-mail | amin.mashayekhan@gmail.com |
 | Mobile | `+989212887091`: calls and text messages **only from Iran**; from outside Iran, please use Telegram |
 
+## Code signing policy
+
+Windows releases are to be signed through the SignPath Foundation open-source programme (applied for;
+releases up to 1.1.0 are unsigned). Who may change, review and approve, what is signed, and what the
+program sends over the network: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
 ## Licence
 
-[MIT](LICENSE). The Vazirmatn font keeps its SIL Open Font License, and the generated placeholder sounds
-are CC0.
+[MIT](LICENSE). The Vazirmatn font keeps its SIL Open Font License. The generated sounds (the wake-up
+melody and the reminder chime) are CC0. The default azan (`app/assets/audio/azan.mp3`) is a recording,
+not covered by the MIT licence or CC0; the project owner states that he has the right to publish it.
 
 ---
 

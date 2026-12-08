@@ -43,6 +43,20 @@ class PrayerDay {
   int get hashCode => Object.hash(date, utcOffset, times);
 }
 
+/// The times of [dayBefore] that fall on or after the start of [first].
+///
+/// Islamic midnight taken as midway from sunset to sunrise, and Isha at high
+/// latitudes, can come after 24:00 of their own day. A schedule whose first
+/// day is [first] must still hold them, or they are lost when the day
+/// changes.
+Map<Prayer, DateTime> instantsCarriedInto(
+  PrayerDay first, {
+  required PrayerDay dayBefore,
+}) => {
+  for (final entry in dayBefore.instants.entries)
+    if (!entry.value.isBefore(first.localMidnightUtc)) entry.key: entry.value,
+};
+
 /// Computes the [PrayerDay] of [date].
 ///
 /// The UTC offset comes from [resolver] and the calculation is the

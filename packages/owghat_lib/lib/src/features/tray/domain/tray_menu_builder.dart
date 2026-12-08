@@ -58,6 +58,7 @@ TrayMenu buildTrayMenu({
   required bool muted,
   required List<TrayLocation> locations,
   required String? activeLocationId,
+  bool playingAlert = false,
 }) {
   final l10n = texts.l10n;
   return TrayMenu([
@@ -80,7 +81,11 @@ TrayMenu buildTrayMenu({
         enabled: false,
       ),
     const TrayMenuSeparator(),
-    if (playing) TrayMenuItem(id: TrayIds.stop, label: l10n.trayMenuStopAzan),
+    if (playing)
+      TrayMenuItem(
+        id: TrayIds.stop,
+        label: playingAlert ? l10n.trayMenuStopAlert : l10n.trayMenuStopAzan,
+      ),
     TrayMenuItem(
       id: TrayIds.mute,
       label: muted ? l10n.trayMenuMuted : l10n.trayMenuMute,

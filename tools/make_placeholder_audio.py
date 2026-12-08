@@ -1,9 +1,12 @@
-"""Generates the two placeholder sounds bundled with the app (CC0, original work).
+"""Generates the two generated sounds bundled with the app (CC0, original work).
 
-azan_default.wav  - a calm 11-second three-phrase tone melody. It is NOT an azan
-                    recording; it exists so the app works out of the box. Users choose
-                    their own azan file in Settings.
-chime.wav         - a short two-note chime used for reminders.
+melody.wav  - a calm 11-second three-phrase tone melody: the default sound of a
+              wake-up alarm, and what plays when the azan recording cannot be
+              played. It is NOT an azan. (Up to version 1.1.0 it was named
+              azan_default.wav and stood in for the azan.)
+chime.wav   - a short two-note chime used for reminders.
+
+The bundled azan (azan.mp3) is a recording, not made by this script.
 """
 import math
 import struct
@@ -39,12 +42,12 @@ def write(path, samples):
 
 
 def main(out_dir):
-    azan = []
+    melody = []
     for phrase in ([392, 440, 494, 523], [523, 494, 440, 392], [440, 392, 349, 392]):
         for f in phrase:
-            azan += tone(f, 0.7)
-        azan += silence(0.4)
-    write(f"{out_dir}/azan_default.wav", azan)
+            melody += tone(f, 0.7)
+        melody += silence(0.4)
+    write(f"{out_dir}/melody.wav", melody)
     write(f"{out_dir}/chime.wav", tone(880, 0.35, 0.4) + tone(660, 0.6, 0.4))
 
 

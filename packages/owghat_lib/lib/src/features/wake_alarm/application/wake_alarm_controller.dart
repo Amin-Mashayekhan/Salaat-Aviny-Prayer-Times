@@ -564,7 +564,7 @@ class WakeAlarmController extends Notifier<WakeAlarmState> {
     }
   }
 
-  /// Plays the alarm sound, falling back to the bundled default once.
+  /// Plays the alarm sound, falling back to the bundled melody once.
   /// Returns false if nothing could be played.
   Future<bool> _playSound(WakeAlarm alarm, int token) async {
     _ringCap?.cancel();
@@ -575,7 +575,7 @@ class WakeAlarmController extends Notifier<WakeAlarmState> {
       onDone: () => unawaited(_player.stop()),
     );
     try {
-      for (final sound in {alarm.sound, SoundRef.defaultAzan}) {
+      for (final sound in {alarm.sound, SoundRef.melody}) {
         if (!_alive(token)) return true;
         try {
           await _player.play(sound, volume: alarm.volume);
