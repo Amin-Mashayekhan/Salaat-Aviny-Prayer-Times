@@ -77,11 +77,24 @@ jobs:
             echo "Build number +$build is not higher than +$highest in $from; raise it in app/pubspec.yaml"; exit 1
           fi
           echo "Build number +$build (highest earlier: +$highest in $from)"
+      - name: CHANGELOG.md must have a section for this version
+        # The draft release takes its notes from that section. Without it the
+        # notes would say only "Salaat X.Y.Z": move the [Unreleased] entries
+        # under "## [X.Y.Z] - date" before tagging.
+        run: |
+          heading="## [${TAG#v}]"
+          if ! awk -v h="$heading" 'index($0, h) == 1 { found = 1 } END { exit !found }' CHANGELOG.md; then
+            echo "CHANGELOG.md has no '$heading' section"; exit 1
+          fi
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
       - run: flutter pub get
+      # The same checks as ci.yml, so a tag on a commit that never passed CI
+      # stops here, before anything is built.
+      - name: Analyze
+        run: flutter analyze
       - name: Tests
         run: |
           (cd packages/prayer_core && dart test)
