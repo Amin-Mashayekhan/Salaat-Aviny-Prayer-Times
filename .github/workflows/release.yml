@@ -194,33 +194,8 @@ jobs:
           name: linux
           path: dist/*
 
-  macos:
-    needs: check
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-      - run: flutter pub get
-      - name: Build
-        working-directory: app
-        run: flutter build macos --release
-      # Not signed or notarised: macOS asks to confirm the first start
-      # (right-click > Open).
-      - run: |
-          mkdir -p dist
-          ditto -c -k --keepParent app/build/macos/Build/Products/Release/Salaat.app dist/Salaat-macos.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: dist/*
-
   release:
-    needs: [check, windows, android, linux, macos]
+    needs: [check, windows, android, linux]
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.check.outputs.version }}
@@ -248,7 +223,6 @@ jobs:
           - **Windows 10/11:** `Salaat-Setup.exe` (installer) or `Salaat-windows-x64.zip` (portable)
           - **Android 7 and later:** `Salaat-android.apk`
           - **Linux (64-bit):** `Salaat-linux-x64.tar.gz`, unpack and run `salaat`
-          - **macOS 10.15 and later:** `Salaat-macos.zip`, unzip, then right-click Salaat > Open the first time (not notarised)
           - **In the browser:** https://amin-mashayekhan.github.io/Salaat-Aviny-Prayer-Times/app/
 
           Checksums are in `SHA256SUMS.txt`. Guide with screenshots: https://amin-mashayekhan.github.io/Salaat-Aviny-Prayer-Times/

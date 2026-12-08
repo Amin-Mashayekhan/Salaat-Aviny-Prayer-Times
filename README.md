@@ -17,7 +17,7 @@ plays the azan on time. It is a from-scratch rewrite, in Flutter, of the old *Av
 | Windows 10 / 11 (64-bit) | `Salaat-Setup.exe` (installer, recommended) or `Salaat-windows-x64.zip` (portable) |
 | Android 7 and later | `Salaat-android.apk` (from version 1.1.0) |
 | Linux (64-bit) | `Salaat-linux-x64.tar.gz` (from 1.1.0) |
-| macOS 10.15 and later | `Salaat-macos.zip` (from 1.1.0, not notarised: right-click > Open the first time) |
+| macOS 10.15 and later | `Salaat-macos.zip` in release 1.1.0 only (not notarised: right-click > Open the first time); later releases do not include it for now, use the web version |
 | Any system, iPhone included | [the web version](https://amin-mashayekhan.github.io/Salaat-Aviny-Prayer-Times/app/) in the browser (the azan sounds while the page is open) |
 | iOS app | not available yet (needs an Apple developer account) |
 

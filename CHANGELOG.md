@@ -4,6 +4,13 @@ All notable changes to this project are written here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- The macOS and iOS apps are no longer built by GitHub Actions, and releases after 1.1.0 carry no
+  `Salaat-macos.zip`. The macOS and iOS projects stay in the repository; on a Mac they still build
+  with `flutter build macos` and `flutter build ios`. On macOS and iPhone, use the web version.
+
 ## [1.1.0] - 2026-11-13
 
 ### Added

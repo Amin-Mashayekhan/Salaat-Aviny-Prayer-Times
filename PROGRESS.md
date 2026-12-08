@@ -79,9 +79,11 @@ toasts, sound, autostart, installer and wake-up alarms.
   `OnlinePlaceSearch` class for names).
 - No surveyed coordinates of the Kaaba gutter (Mizab al-Rahma) are available, so the qibla line ends at
   the Kaaba reference point (21.422487, 39.826206). The difference does not change the direction.
-- Platforms: Windows and Android, plus Linux, macOS and the web (all from 1.1.0); iOS is built unsigned
-  by CI only. Linux, macOS and iOS have never run on real hardware here (no such machines); CI only
-  proves they compile. The web version was run in a browser: onboarding, online city search
+- Platforms: Windows and Android, plus Linux and the web (all from 1.1.0). macOS shipped in 1.1.0
+  only: since 2026-12-08 GitHub Actions no longer builds macOS or iOS (Apple is not a priority, and the
+  macOS runner's Flutter download had timed out), so nothing now proves that the macOS and iOS
+  projects still compile. Linux, macOS and iOS have never run on real hardware here (no such
+  machines); for Linux, CI only proves it compiles. The web version was run in a browser: onboarding, online city search
   (Nominatim and Open-Meteo answer cross-origin requests), home screen and settings kept in local
   storage across a reload.
 - Phones: on Android and iOS the azan and reminders are planned with the system ten days ahead
