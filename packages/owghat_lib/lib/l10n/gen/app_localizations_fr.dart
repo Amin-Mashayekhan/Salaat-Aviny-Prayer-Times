@@ -469,6 +469,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return 'Désactiver l’alerte : $time';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return 'Activer l’alerte : $time';
+  }
+
+  @override
   String get homeAzanMutedIndefinite =>
       'Adhan : en sourdine jusqu’à réactivation';
 
@@ -1219,6 +1229,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAppAutostartHelp =>
       'L’application démarre discrètement à côté de l’horloge à l’ouverture de session Windows.';
+
+  @override
+  String get settingsAppBrowserNote =>
+      'La version navigateur garde les paramètres dans ce navigateur seulement, et effacer les données du navigateur les efface aussi. La sauvegarde dans un fichier existe dans les applications pour ordinateur et téléphone, et le démarrage avec le système dans l’application pour ordinateur.';
 
   @override
   String get settingsAppCloseToTray => 'Réduire dans la zone de notification';

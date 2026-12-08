@@ -468,6 +468,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return 'Matikan peringatan $time';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return 'Aktifkan peringatan $time';
+  }
+
+  @override
   String get homeAzanMutedIndefinite =>
       'Azan: dibisukan sampai Anda mengaktifkannya lagi';
 
@@ -1213,6 +1223,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsAppAutostartHelp =>
       'Aplikasi dimulai secara senyap di samping jam saat Anda masuk ke Windows.';
+
+  @override
+  String get settingsAppBrowserNote =>
+      'Versi browser menyimpan pengaturan hanya di browser ini, dan menghapus data browser juga menghapusnya. Cadangan ke berkas ada di aplikasi komputer dan ponsel, dan mulai bersama sistem di aplikasi komputer.';
 
   @override
   String get settingsAppCloseToTray => 'Tutup ke tray';

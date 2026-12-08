@@ -104,8 +104,17 @@ toasts, sound, autostart, installer and wake-up alarms.
 - The developer's mobile number (`+989212887091`) and Telegram are on the About page; the number has 11 digits after +98 where an Iranian mobile number normally has 10, so the owner should confirm it. Calls and texts work only from Iran, which the page says.
 - Since 2026-12-08 sunrise, sunset and Islamic midnight can each have an alert (switch, sound, volume,
   preview, reminder), off by default, built on the azan pipeline (`EventKind.timeAlert`). Covered by
-  tests; not yet heard in the running app. A reminder comes only while the alert of that time is on,
-  as with the azan.
+  tests, and on 2026-12-08 run end to end in the web build: the reminder one minute before Islamic
+  midnight played the chime on the second, and the alert played the melody to its end; the recorded
+  azan and the melody preview load and play. Not yet tried in the Windows app or on a phone. A
+  reminder comes only while the alert of that time is on, as with the azan.
+- Handled events are remembered by kind, prayer and date, not by place. Switching on the same day to a
+  place where a time is still ahead (moving west, or adding a test place) does not sound that time
+  again if it was already due, or its switch was turned on after it had passed, at the earlier place.
+  It sounds again from the next day. Older than the alerts; not changed.
+- Local Android builds on the development PC fail while Google's Maven server answers 404 from this
+  network (seen 2026-12-08): the Gradle cache lacks the Android Gradle plugin 7.3.1 that
+  `audioplayers_android` asks for. CI builds Android from GitHub and is not affected.
 - Since 2026-12-08 the default azan is a recording (`azan.mp3`, 5 min 14 s, 2.2 MB) supplied by the
   owner; the first-run page can set the user's own file for all prayers instead. The melody that
   stood in for the azan up to 1.1.0 is now the default of wake-up alarms and the last fallback, and

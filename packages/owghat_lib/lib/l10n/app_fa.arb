@@ -303,6 +303,22 @@
       }
     }
   },
+  "homeAlertToggleOff": "خاموش کردن هشدار {time}",
+  "@homeAlertToggleOff": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAlertToggleOn": "روشن کردن هشدار {time}",
+  "@homeAlertToggleOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "homeAzanMutedIndefinite": "اذان: بی‌صدا تا اطلاع ثانوی",
   "homeAzanMutedUntil": "اذان: بی‌صدا تا {time}",
   "@homeAzanMutedUntil": {
@@ -314,7 +330,7 @@
   },
   "homeAzanOff": "اذان: خاموش",
   "homeAzanOn": "اذان: روشن",
-  "homeAzanToggleOff": "خاموش کردن اذان {prayer}",
+  "homeAzanToggleOff": "خاموش کردن صدای {prayer}",
   "@homeAzanToggleOff": {
     "placeholders": {
       "prayer": {
@@ -322,7 +338,7 @@
       }
     }
   },
-  "homeAzanToggleOn": "روشن کردن اذان {prayer}",
+  "homeAzanToggleOn": "روشن کردن صدای {prayer}",
   "@homeAzanToggleOn": {
     "placeholders": {
       "prayer": {
@@ -818,6 +834,7 @@
   "settingsAlertsTitle": "طلوع، غروب و نیمه‌شب شرعی",
   "settingsAppAutostart": "اجرا با ویندوز",
   "settingsAppAutostartHelp": "برنامه با ورود به ویندوز بی‌سروصدا در کنار ساعت اجرا می‌شود.",
+  "settingsAppBrowserNote": "نسخه‌ی مرورگر تنظیمات را فقط در همین مرورگر نگه می‌دارد و با پاک کردن داده‌های مرورگر، تنظیمات هم پاک می‌شود. پشتیبان‌گیری در پرونده در نسخه‌ی رایانه و گوشی هست و اجرا همراه سیستم در نسخه‌ی رایانه.",
   "settingsAppCloseToTray": "بستن پنجره به کنار ساعت",
   "settingsAppCloseToTrayHelp": "با بستن پنجره، برنامه در کنار ساعت ویندوز می‌ماند و اذان پخش می‌شود. اگر خاموش باشد، برنامه بسته می‌شود.",
   "settingsAppMinimized": "شروع در کنار ساعت",
@@ -833,7 +850,7 @@
   "settingsAzanMuteHelp": "اذان را موقتاً بی‌صدا کنید.",
   "settingsAzanNotMuted": "بی‌صدا نیست",
   "settingsAzanPhoneNote": "روی گوشی، اذان و یادآوری‌ها با اعلان‌های خود سیستم می‌آیند تا وقتی برنامه بسته است هم برسند. اعلان اذان صدای اذانِ همراه برنامه را پخش می‌کند؛ صدا و بلندیِ انتخاب‌شده در این صفحه برای پیش‌شنوی در برنامه است. بلندی را با صدای اعلان گوشی تنظیم کنید.",
-  "settingsAzanPrayerSwitch": "اذان {prayer}",
+  "settingsAzanPrayerSwitch": "پخش صدا برای {prayer}",
   "@settingsAzanPrayerSwitch": {
     "placeholders": {
       "prayer": {

@@ -468,6 +468,16 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return '$time xəbərdarlığını söndür';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return '$time xəbərdarlığını yandır';
+  }
+
+  @override
   String get homeAzanMutedIndefinite =>
       'Azan: yenidən yandırana qədər səssizdir';
 
@@ -1215,6 +1225,10 @@ class AppLocalizationsAz extends AppLocalizations {
   @override
   String get settingsAppAutostartHelp =>
       'Windows-a daxil olanda tətbiq səssizcə saatın yanında başlayır.';
+
+  @override
+  String get settingsAppBrowserNote =>
+      'Brauzer versiyası parametrləri yalnız bu brauzerdə saxlayır; brauzer məlumatlarını silmək parametrləri də silir. Fayla ehtiyat nüsxə kompüter və telefon tətbiqlərində, sistemlə başlama isə kompüter tətbiqindədir.';
 
   @override
   String get settingsAppCloseToTray => 'Trayə bağla';

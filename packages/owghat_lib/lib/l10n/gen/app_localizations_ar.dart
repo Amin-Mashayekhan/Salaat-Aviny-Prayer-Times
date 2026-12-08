@@ -468,6 +468,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return 'إيقاف تنبيه $time';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return 'تشغيل تنبيه $time';
+  }
+
+  @override
   String get homeAzanMutedIndefinite => 'الأذان: مكتوم حتى تعيد تشغيله';
 
   @override
@@ -1206,6 +1216,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsAppAutostartHelp =>
       'يبدأ التطبيق بهدوء بجانب الساعة عند تسجيل دخولك إلى Windows.';
+
+  @override
+  String get settingsAppBrowserNote =>
+      'تحفظ نسخة المتصفح الإعدادات في هذا المتصفح فقط، ومسح بيانات المتصفح يمسحها أيضًا. النسخ الاحتياطي إلى ملف متاح في تطبيقي الحاسوب والهاتف، والبدء مع النظام في تطبيق الحاسوب.';
 
   @override
   String get settingsAppCloseToTray => 'الإغلاق إلى علبة النظام';

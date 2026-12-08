@@ -64,7 +64,8 @@ Seeing the real app: run the release build with `--page <home|timetable|calendar
 to open on a screen (the script `tools/take_screenshots.ps1` that retakes the download-page screenshots does this against a
 temporary copy of `%APPDATA%\Salaat\Salaat\settings.json`; back the user's file up first and restore it).
 Releases: `.github/workflows/release.yml` builds the installer and zip for a `vX.Y.Z` tag (the tag must
-equal `version:` in `app/pubspec.yaml`) and fills a draft release from `CHANGELOG.md`; `pages.yml`
+equal `version:` in `app/pubspec.yaml`, and `CHANGELOG.md` must have a `## [X.Y.Z]` section, or the
+`check` job stops before anything is built) and fills a draft release from `CHANGELOG.md`; `pages.yml`
 publishes `site/` (Persian, English, Arabic). Update `CHANGELOG.md` with every user-visible change.
 
 Before you finish a change: format, analyze, run both test suites, add or update tests in the same

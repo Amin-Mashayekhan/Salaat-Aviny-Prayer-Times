@@ -303,6 +303,22 @@
       }
     }
   },
+  "homeAlertToggleOff": "Turn off the alert for {time}",
+  "@homeAlertToggleOff": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAlertToggleOn": "Turn on the alert for {time}",
+  "@homeAlertToggleOn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "homeAzanMutedIndefinite": "Azan: muted until you turn it back on",
   "homeAzanMutedUntil": "Azan: muted until {time}",
   "@homeAzanMutedUntil": {
@@ -818,6 +834,7 @@
   "settingsAlertsTitle": "Sunrise, sunset and midnight",
   "settingsAppAutostart": "Start with Windows",
   "settingsAppAutostartHelp": "The app starts quietly next to the clock when you sign in to Windows.",
+  "settingsAppBrowserNote": "The browser version keeps the settings in this browser only, and clearing the browser's data clears them too. Backup to a file is in the computer and phone apps, and starting with the system in the computer app.",
   "settingsAppCloseToTray": "Close to the tray",
   "settingsAppCloseToTrayHelp": "Closing the window keeps the app next to the Windows clock so the azan still plays. When off, closing quits the app.",
   "settingsAppMinimized": "Start minimised",

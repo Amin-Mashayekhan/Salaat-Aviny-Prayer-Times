@@ -341,6 +341,29 @@ void main() {
       expect(find.byKey(const Key('set-azan-phone-note')), findsNothing);
     });
 
+    testWidgets('the App section is not empty: reset, and a note on what the '
+        'browser keeps', (tester) async {
+      final h = await openBrowser(tester);
+      h.container
+          .read(destinationProvider.notifier)
+          .select(Destination.settings);
+      h.container
+          .read(selectedSettingsSectionProvider.notifier)
+          .select(SettingsSection.app);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('set-reset')), findsOneWidget);
+      expect(
+        find.textContaining('keeps the settings in this browser only'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('set-reset')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('set-reset-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('set-app-message')), findsOneWidget);
+    });
+
     testWidgets('step 3 of the first run talks about the azan only', (
       tester,
     ) async {
@@ -441,6 +464,8 @@ void main() {
       expect(find.byKey(const Key('set-app-minimized')), findsNothing);
       expect(find.byKey(const Key('set-app-close-to-tray')), findsNothing);
       expect(find.byKey(const Key('set-backup-export')), findsOneWidget);
+      expect(find.byKey(const Key('set-reset')), findsOneWidget);
+      expect(find.byKey(const Key('set-app-browser-note')), findsNothing);
       h.container
           .read(selectedSettingsSectionProvider.notifier)
           .select(SettingsSection.azan);

@@ -14,7 +14,8 @@ All notable changes to this project are written here. The format follows
 - Alerts for sunrise, sunset and Islamic midnight. Each has what an azan has: its own switch, sound
   (the melody, or a file of yours), volume and preview in Settings > Azan, and a reminder some minutes
   before it in Settings > Reminders. All three are off until you turn them on. The quick mute silences
-  them; the master azan switch does not.
+  them; the master azan switch does not. On Home, their rows have a bell like the prayers, which turns
+  the alert on or off.
 
 ### Changed
 - Wake-up alarms keep the melody as their default sound, now named "Default melody". If the azan
@@ -35,6 +36,11 @@ All notable changes to this project are written here. The format follows
 - A time that falls after 24:00 of its own day (Islamic midnight with the methods that count to
   sunrise, or Isha far north) was dropped from the schedule when the day changed, so an azan at such
   a time did not sound. It is kept now.
+- Persian: the azan switch in the settings and the button on the home list read «اذان اذان مغرب»
+  (and the same for Fajr and Dhuhr), because these prayer names already begin with «اذان». They now
+  read «پخش صدا برای اذان مغرب» and «خاموش/روشن کردن صدای اذان مغرب».
+- The browser version showed an empty Settings > App page. "Reset to defaults" is now there on every
+  system, with a note that the browser keeps the settings only in that browser.
 
 ## [1.1.0] - 2026-11-13
 

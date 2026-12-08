@@ -728,6 +728,18 @@ abstract class AppLocalizations {
   /// **'{seconds} ثانیه'**
   String formatSeconds(String seconds);
 
+  /// No description provided for @homeAlertToggleOff.
+  ///
+  /// In fa, this message translates to:
+  /// **'خاموش کردن هشدار {time}'**
+  String homeAlertToggleOff(String time);
+
+  /// No description provided for @homeAlertToggleOn.
+  ///
+  /// In fa, this message translates to:
+  /// **'روشن کردن هشدار {time}'**
+  String homeAlertToggleOn(String time);
+
   /// No description provided for @homeAzanMutedIndefinite.
   ///
   /// In fa, this message translates to:
@@ -755,13 +767,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeAzanToggleOff.
   ///
   /// In fa, this message translates to:
-  /// **'خاموش کردن اذان {prayer}'**
+  /// **'خاموش کردن صدای {prayer}'**
   String homeAzanToggleOff(String prayer);
 
   /// No description provided for @homeAzanToggleOn.
   ///
   /// In fa, this message translates to:
-  /// **'روشن کردن اذان {prayer}'**
+  /// **'روشن کردن صدای {prayer}'**
   String homeAzanToggleOn(String prayer);
 
   /// No description provided for @homeBackToToday.
@@ -1928,6 +1940,12 @@ abstract class AppLocalizations {
   /// **'برنامه با ورود به ویندوز بی‌سروصدا در کنار ساعت اجرا می‌شود.'**
   String get settingsAppAutostartHelp;
 
+  /// No description provided for @settingsAppBrowserNote.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخه‌ی مرورگر تنظیمات را فقط در همین مرورگر نگه می‌دارد و با پاک کردن داده‌های مرورگر، تنظیمات هم پاک می‌شود. پشتیبان‌گیری در پرونده در نسخه‌ی رایانه و گوشی هست و اجرا همراه سیستم در نسخه‌ی رایانه.'**
+  String get settingsAppBrowserNote;
+
   /// No description provided for @settingsAppCloseToTray.
   ///
   /// In fa, this message translates to:
@@ -2021,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAzanPrayerSwitch.
   ///
   /// In fa, this message translates to:
-  /// **'اذان {prayer}'**
+  /// **'پخش صدا برای {prayer}'**
   String settingsAzanPrayerSwitch(String prayer);
 
   /// No description provided for @settingsAzanPrayerVolume.

@@ -467,6 +467,16 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return '$time کا انتباہ بند کریں';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return '$time کا انتباہ چالو کریں';
+  }
+
+  @override
   String get homeAzanMutedIndefinite =>
       'اذان: خاموش، جب تک آپ دوبارہ آن نہ کریں';
 
@@ -1210,6 +1220,10 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get settingsAppAutostartHelp =>
       'Windows میں سائن اِن کرنے پر ایپ خاموشی سے گھڑی کے ساتھ شروع ہو جاتی ہے۔';
+
+  @override
+  String get settingsAppBrowserNote =>
+      'براؤزر ورژن ترتیبات صرف اسی براؤزر میں رکھتا ہے، اور براؤزر کا ڈیٹا صاف کرنے سے ترتیبات بھی مٹ جاتی ہیں۔ فائل میں بیک اپ کمپیوٹر اور فون ایپ میں ہے، اور سسٹم کے ساتھ شروع ہونا کمپیوٹر ایپ میں۔';
 
   @override
   String get settingsAppCloseToTray => 'ٹرے میں بند کریں';

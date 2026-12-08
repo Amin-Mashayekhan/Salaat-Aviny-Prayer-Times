@@ -468,6 +468,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return 'Turn off the alert for $time';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return 'Turn on the alert for $time';
+  }
+
+  @override
   String get homeAzanMutedIndefinite => 'Azan: muted until you turn it back on';
 
   @override
@@ -1213,6 +1223,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAppAutostartHelp =>
       'The app starts quietly next to the clock when you sign in to Windows.';
+
+  @override
+  String get settingsAppBrowserNote =>
+      'The browser version keeps the settings in this browser only, and clearing the browser\'s data clears them too. Backup to a file is in the computer and phone apps, and starting with the system in the computer app.';
 
   @override
   String get settingsAppCloseToTray => 'Close to the tray';

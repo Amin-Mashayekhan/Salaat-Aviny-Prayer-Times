@@ -466,6 +466,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return '$time uyarısını kapat';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return '$time uyarısını aç';
+  }
+
+  @override
   String get homeAzanMutedIndefinite => 'Ezan: siz açana kadar sessiz';
 
   @override
@@ -1209,6 +1219,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsAppAutostartHelp =>
       'Windows oturumu açtığınızda uygulama sessizce saatin yanında başlar.';
+
+  @override
+  String get settingsAppBrowserNote =>
+      'Tarayıcı sürümü ayarları yalnızca bu tarayıcıda saklar; tarayıcı verilerini silmek ayarları da siler. Dosyaya yedekleme bilgisayar ve telefon uygulamalarında, sistemle başlatma ise bilgisayar uygulamasında vardır.';
 
   @override
   String get settingsAppCloseToTray => 'Tepsiye kapat';

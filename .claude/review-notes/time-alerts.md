@@ -65,6 +65,32 @@ switch and settings, like the azan.
 - Not heard in the running app; Android channels and a phone never tried; the Windows build in this
   checkout fails on a stale CMake cache that points to the folder's old path (`app/build/windows`).
 
+## Added later the same day (release hardening)
+
+- `.github/workflows/release.yml`, `check` job: fails when `CHANGELOG.md` has no `## [X.Y.Z]` section
+  for the tag (the draft notes would otherwise say only "Salaat X.Y.Z"), and runs `flutter analyze`
+  before the tests. The awk test was tried against v1.1.0 (passes), v1.0.1 (passes), v1.2.0 and v1.1
+  (fail).
+- Persian only: `settingsAzanPrayerSwitch`, `homeAzanToggleOn`, `homeAzanToggleOff` doubled «اذان»
+  for Fajr, Dhuhr and Maghrib, whose Persian names already begin with it (older than the alerts).
+  Now «پخش صدا برای {prayer}» and «خاموش/روشن کردن صدای {prayer}». Other languages unchanged.
+- Web build run end to end: midnight reminder (chime) and alert (melody) fired on the second. The
+  first try at sunset did not fire: see the new "Handled events are remembered by kind, prayer and
+  date" note in `PROGRESS.md` (older than the alerts, not changed).
+- Windows release build passes after moving the stale `app/build/windows` aside
+  (`app/build/windows.stale-old-path`, safe to delete).
+
+## Added after the user's look at the web build
+
+- Home list (`prayer_times/presentation/today_list.dart`): sunrise, sunset and Islamic midnight get
+  the same bell as the prayers; it calls `setTimeAlert` and keeps the alert's sound and volume. New
+  texts `homeAlertToggleOn/Off`. Imsak still has no bell. Test: `home_page_test.dart` ("the bell of
+  sunrise, sunset and Islamic midnight toggles its alert").
+- Settings > App (`settings/presentation/app_section.dart`) was empty in the browser: every group
+  depended on a capability the browser lacks, and "reset" sat inside the file-access group. Reset is
+  now its own group on every platform; the browser adds `settingsAppBrowserNote`. Tests in
+  `mobile_platform_test.dart` (browser, phone) and `settings_app_test.dart` (desktop).
+
 ## Tests
 
 - `packages/prayer_core/test/schedule/schedule_test.dart`, `test/calculation/types_test.dart`

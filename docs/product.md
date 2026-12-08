@@ -40,7 +40,7 @@ Platform: Windows 10 and 11, 64-bit. The code keeps all operating-system behavio
   can be switched off in Settings.
 - Home answers "what is next and how long is left?" in the largest type: a hero card with the countdown, the
   event and a day timeline; the list of today's times (tomorrow's after the last event) with a bell
-  toggle per prayer; a status card (azan state and mute menu, reminders, qibla, next wake-up alarm); the
+  toggle per prayer (the azan) and on sunrise, sunset and Islamic midnight (their alert); a status card (azan state and mute menu, reminders, qibla, next wake-up alarm); the
   three dates; previous/next-day arrows and a "today" button to look at another day.
 - Banners above the hero, one at a time, dismissible: azan muted, PC clock off, Windows applies other
   time-zone rules than the bundled database, settings file was reset.
@@ -120,7 +120,9 @@ file for all five prayers) and the start-with-Windows choice. Every setting has 
 Sections: Location, Calculation, Azan, Reminders, Time (optional network clock check: warns when the PC
 clock is off by 30 seconds or more, can correct inside the app, never changes the Windows clock),
 Display (theme light/dark/system, language, digit style, 12 or 24-hour clock, Hijri adjustment), App
-(start with Windows, start minimised, close to tray, backup, restore, reset) and About. Changes apply at
+(start with Windows, start minimised, close to tray, backup, restore, reset; each only where the
+system has it, except reset, which is everywhere; the browser version adds a note that its settings
+live in that browser only) and About. Changes apply at
 once; a small tick confirms.
 
 ### About and diagnostics

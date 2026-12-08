@@ -467,6 +467,16 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
+  String homeAlertToggleOff(String time) {
+    return 'خاموش کردن هشدار $time';
+  }
+
+  @override
+  String homeAlertToggleOn(String time) {
+    return 'روشن کردن هشدار $time';
+  }
+
+  @override
   String get homeAzanMutedIndefinite => 'اذان: بی‌صدا تا اطلاع ثانوی';
 
   @override
@@ -482,12 +492,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String homeAzanToggleOff(String prayer) {
-    return 'خاموش کردن اذان $prayer';
+    return 'خاموش کردن صدای $prayer';
   }
 
   @override
   String homeAzanToggleOn(String prayer) {
-    return 'روشن کردن اذان $prayer';
+    return 'روشن کردن صدای $prayer';
   }
 
   @override
@@ -1212,6 +1222,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'برنامه با ورود به ویندوز بی‌سروصدا در کنار ساعت اجرا می‌شود.';
 
   @override
+  String get settingsAppBrowserNote =>
+      'نسخه‌ی مرورگر تنظیمات را فقط در همین مرورگر نگه می‌دارد و با پاک کردن داده‌های مرورگر، تنظیمات هم پاک می‌شود. پشتیبان‌گیری در پرونده در نسخه‌ی رایانه و گوشی هست و اجرا همراه سیستم در نسخه‌ی رایانه.';
+
+  @override
   String get settingsAppCloseToTray => 'بستن پنجره به کنار ساعت';
 
   @override
@@ -1262,7 +1276,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String settingsAzanPrayerSwitch(String prayer) {
-    return 'اذان $prayer';
+    return 'پخش صدا برای $prayer';
   }
 
   @override

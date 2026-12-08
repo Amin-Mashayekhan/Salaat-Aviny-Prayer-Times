@@ -270,9 +270,51 @@ void main() {
       await tester.tap(find.byKey(const Key('bell-fajr')));
       await tester.pumpAndSettle();
       expect(harness.current.azan.perPrayer[Prayer.fajr]!.enabled, isFalse);
-      // Rows without an azan have no bell.
-      expect(find.byKey(const Key('bell-sunrise')), findsNothing);
-      expect(find.byKey(const Key('bell-midnight')), findsNothing);
+    });
+
+    testWidgets('the bell of sunrise, sunset and Islamic midnight toggles '
+        'its alert', (tester) async {
+      final harness = await AppHarness.pump(
+        tester,
+        repository: repo,
+        now: _afternoon,
+      );
+      for (final (time, name) in [
+        (Prayer.sunrise, 'طلوع آفتاب'),
+        (Prayer.sunset, 'غروب آفتاب'),
+        (Prayer.midnight, 'نیمه‌شب شرعی'),
+      ]) {
+        final bell = find.byKey(Key('bell-${time.name}'));
+        expect(bell, findsOneWidget, reason: time.name);
+        expect(harness.current.azan.alertOf(time).enabled, isFalse);
+        expect(
+          tester.widget<IconButton>(bell).tooltip,
+          'روشن کردن هشدار $name',
+        );
+      }
+      // Imsak has neither an azan nor an alert.
+      expect(find.byKey(const Key('bell-imsak')), findsNothing);
+      await tester.tap(find.byKey(const Key('bell-sunset')));
+      await tester.pumpAndSettle();
+      expect(harness.current.azan.alertOf(Prayer.sunset).enabled, isTrue);
+      expect(harness.current.azan.alertOf(Prayer.sunrise).enabled, isFalse);
+      // The alert keeps its sound and volume; only the switch changed.
+      expect(
+        harness.current.azan.alertOf(Prayer.sunset).sound,
+        AzanSettings.defaultAlert.sound,
+      );
+      // An alert does not touch the azan of Maghrib.
+      expect(
+        harness.current.azan.perPrayer[Prayer.maghrib],
+        AzanSettings.defaultPerPrayer[Prayer.maghrib],
+      );
+      expect(
+        tester.widget<IconButton>(find.byKey(const Key('bell-sunset'))).tooltip,
+        'خاموش کردن هشدار غروب آفتاب',
+      );
+      await tester.tap(find.byKey(const Key('bell-sunset')));
+      await tester.pumpAndSettle();
+      expect(harness.current.azan.alertOf(Prayer.sunset).enabled, isFalse);
     });
 
     testWidgets('the location switcher changes the active location', (

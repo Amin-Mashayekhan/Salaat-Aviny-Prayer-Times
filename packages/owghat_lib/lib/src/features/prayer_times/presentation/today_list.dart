@@ -13,8 +13,9 @@ import 'package:owghat_lib/src/features/prayer_times/presentation/prayer_icons.d
 import 'package:owghat_lib/src/features/settings/application/formatter_provider.dart';
 import 'package:owghat_lib/src/features/settings/application/settings_controller.dart';
 
-/// The list of the times of the shown day: icon, name, time and, for the
-/// five prayers, the bell that switches the azan on or off.
+/// The list of the times of the shown day: icon, name, time and a bell that
+/// switches the azan of the five prayers, or the alert of sunrise, sunset
+/// and Islamic midnight, on or off.
 ///
 /// Passed rows are dimmed; the next row has an accent colour, a leading
 /// marker and a bold weight (colour is never the only signal). Times that do
@@ -91,11 +92,18 @@ class _TimeRow extends ConsumerWidget {
       fontWeight: row.isNext ? FontWeight.w700 : FontWeight.w400,
     );
 
+    // The bell switches the azan of a prayer, or the alert of sunrise, sunset
+    // or Islamic midnight; Imsak has neither, so no bell.
     final azan = row.prayer.hasAzan
         ? ref.watch(
             settingsProvider.select((s) => s.azan.perPrayer[row.prayer]),
           )
         : null;
+    final alert = row.prayer.hasAlert
+        ? ref.watch(settingsProvider.select((s) => s.azan.alertOf(row.prayer)))
+        : null;
+    final bell = azan ?? alert;
+    final controller = ref.read(settingsProvider.notifier);
 
     return Container(
       key: Key('row-${row.prayer.name}'),
@@ -150,24 +158,29 @@ class _TimeRow extends ConsumerWidget {
           SizedBox(
             width: 48,
             height: 44,
-            child: azan == null
+            child: bell == null
                 ? null
                 : IconButton(
                     key: Key('bell-${row.prayer.name}'),
-                    tooltip: azan.enabled
-                        ? l10n.homeAzanToggleOff(name)
-                        : l10n.homeAzanToggleOn(name),
-                    isSelected: azan.enabled,
+                    tooltip: switch ((azan != null, bell.enabled)) {
+                      (true, true) => l10n.homeAzanToggleOff(name),
+                      (true, false) => l10n.homeAzanToggleOn(name),
+                      (false, true) => l10n.homeAlertToggleOff(name),
+                      (false, false) => l10n.homeAlertToggleOn(name),
+                    },
+                    isSelected: bell.enabled,
                     icon: const Icon(Icons.notifications_off_outlined),
                     selectedIcon: const Icon(
                       Icons.notifications_active_outlined,
                     ),
-                    onPressed: () => ref
-                        .read(settingsProvider.notifier)
-                        .setPrayerAzan(
-                          row.prayer,
-                          azan.copyWith(enabled: !azan.enabled),
-                        ),
+                    onPressed: () {
+                      final toggled = bell.copyWith(enabled: !bell.enabled);
+                      if (azan != null) {
+                        controller.setPrayerAzan(row.prayer, toggled);
+                      } else {
+                        controller.setTimeAlert(row.prayer, toggled);
+                      }
+                    },
                   ),
           ),
         ],

@@ -217,6 +217,8 @@ void main() {
           ),
         );
       final changed = rig.settings;
+      // The note about what the browser keeps is for the browser only.
+      expect(k('set-app-browser-note'), findsNothing);
 
       await tapKey(tester, 'set-reset');
       expect(find.text('Clear all settings?'), findsOneWidget);

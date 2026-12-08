@@ -130,6 +130,23 @@ class _AppSectionState extends ConsumerState<AppSection> {
     };
 
     final capabilities = ref.watch(platformCapabilitiesProvider);
+    Widget? noticeLine({required bool forReset}) {
+      if (message.$1 == null || (_notice == _Notice.reset) != forReset) {
+        return null;
+      }
+      return Semantics(
+        liveRegion: true,
+        child: StatusLine(
+          key: const Key('set-app-message'),
+          text: message.$1!,
+          icon: message.$2 ? Icons.error_outline : Icons.check_circle_outline,
+          color: message.$2 ? colors.danger : colors.success,
+        ),
+      );
+    }
+
+    final backupNotice = noticeLine(forReset: false);
+    final resetNotice = noticeLine(forReset: true);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -189,33 +206,33 @@ class _AppSectionState extends ConsumerState<AppSection> {
                   onPressed: _import,
                 ),
               ),
-              SettingRow(
-                title: l10n.settingsResetTitle,
-                description: l10n.settingsResetHelp,
-                control: OutlinedButton.icon(
-                  key: const Key('set-reset'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.danger,
-                  ),
-                  icon: const Icon(Icons.restart_alt),
-                  label: Text(l10n.settingsResetTitle),
-                  onPressed: _reset,
-                ),
-              ),
-              if (message.$1 != null)
-                Semantics(
-                  liveRegion: true,
-                  child: StatusLine(
-                    key: const Key('set-app-message'),
-                    text: message.$1!,
-                    icon: message.$2
-                        ? Icons.error_outline
-                        : Icons.check_circle_outline,
-                    color: message.$2 ? colors.danger : colors.success,
-                  ),
-                ),
+              ?backupNotice,
             ],
           ),
+        // Resetting needs no file, so it is there on every platform; without
+        // it the browser version had an empty section.
+        SettingsGroup(
+          key: const Key('set-reset-group'),
+          children: [
+            SettingRow(
+              title: l10n.settingsResetTitle,
+              description: l10n.settingsResetHelp,
+              control: OutlinedButton.icon(
+                key: const Key('set-reset'),
+                style: OutlinedButton.styleFrom(foregroundColor: colors.danger),
+                icon: const Icon(Icons.restart_alt),
+                label: Text(l10n.settingsResetTitle),
+                onPressed: _reset,
+              ),
+            ),
+            ?resetNotice,
+            if (!capabilities.fileAccess && !capabilities.desktopWindow)
+              InfoNote(
+                l10n.settingsAppBrowserNote,
+                key: const Key('set-app-browser-note'),
+              ),
+          ],
+        ),
       ],
     );
   }
