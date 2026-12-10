@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
 ### Added
 - A real azan: the default azan of every prayer is now a recording instead of the short melody. If
   you never chose a sound of your own, you hear it from this version on.
