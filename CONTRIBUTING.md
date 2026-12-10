@@ -14,15 +14,26 @@ coordinates.
 1. Install Flutter stable 3.47.x (Dart 3.13.x) with Windows desktop support. To build the Windows app you
    also need Visual Studio with the "Desktop development with C++" workload. The library tests do not
    need it.
-2. Run `flutter pub get` at the repository root (it is a pub workspace).
-3. Checks, from the repository root unless noted:
+2. At the repository root (it is a pub workspace):
+
+   ```
+   flutter pub get
+   ```
+
+3. Checks, from the repository root. The lines can be pasted as they are into PowerShell or a POSIX
+   shell (each box has a copy button on GitHub):
 
    ```
    dart format --output=none --set-exit-if-changed .
-   flutter analyze                               # no issues
-   dart test                  (in packages/prayer_core)
-   flutter test               (in packages/owghat_lib)
+   flutter analyze
+   cd packages/prayer_core
+   dart test
+   cd ../owghat_lib
+   flutter test
+   cd ../..
    ```
+
+   `flutter analyze` must report no issues.
 
    `app/` has no automated tests; check it with `flutter analyze` inside `app/` and with the manual
    checklists in `docs/`.

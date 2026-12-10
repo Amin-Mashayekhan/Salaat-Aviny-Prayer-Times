@@ -83,12 +83,25 @@ explained in [docs/architecture.md](docs/architecture.md); how the times are com
 
 The app is free, has no ads and keeps no feature behind a payment. If it is useful to you and you want
 to help it keep growing, you can give in one of these ways. Please copy the number or address from
-here or from the About page of the app, and only from there.
+here or from the About page of the app, and only from there. The copy button on each box below copies
+it exactly.
 
-| Way | Where it works | Details |
-|---|---|---|
-| Iranian bank card (Card number) | **Iran only** (Iranian bank cards on the Shetab network) | `6219 8618 3801 9973` |
-| USDT (Tether) Network: **BEP20 (BNB Smart Chain)**<br>Address | **All countries**, wherever a crypto wallet or exchange is available | `0x4319c7ad3dd5099d93f8128b68494486b01bede1` |
+| Way | Where it works |
+|---|---|
+| Iranian bank card | **Iran only** (Iranian bank cards on the Shetab network) |
+| USDT (Tether) on the **BEP20 (BNB Smart Chain)** network | **All countries**, wherever a crypto wallet or exchange is available |
+
+**Iranian bank card number** (6219 8618 3801 9973):
+
+```
+6219861838019973
+```
+
+**USDT address, BEP20 (BNB Smart Chain) network only:**
+
+```
+0x4319c7ad3dd5099d93f8128b68494486b01bede1
+```
 
 Send only USDT over the BEP20 network to that address. Another coin, or another network, loses the money.
 
@@ -106,8 +119,18 @@ Mohammad Amin Mashayekhan (محمد امین مشایخان)
 |---|---|
 | GitHub | [Amin-Mashayekhan](https://github.com/Amin-Mashayekhan) |
 | Telegram | [@Amin_NiceDesign](https://t.me/Amin_NiceDesign) (the way to reach me from anywhere) |
-| E-mail | amin.mashayekhan@gmail.com |
-| Mobile | `+989212887091`: calls and text messages **only from Iran**; from outside Iran, please use Telegram |
+
+**E-mail:**
+
+```
+amin.mashayekhan@gmail.com
+```
+
+**Mobile** (calls and text messages **only from Iran**; from outside Iran, please use Telegram):
+
+```
++989212887091
+```
 
 ## Code signing policy
 
@@ -141,10 +164,24 @@ not covered by the MIT licence or CC0; the project owner states that he has the 
 
 برنامه رایگان است و هیچ قابلیتی پشت پرداخت قفل نیست. اگر خواستید از ادامه‌ی توسعه‌ی آن حمایت کنید:
 
-| روش | قابل استفاده در | مشخصات |
-|---|---|---|
-| کارت بانکی ایران ( شماره‌ی کارت) | **فقط ایران** (کارت‌های بانکی ایرانی عضو شبکه‌ی شتاب) | `6219 8618 3801 9973` |
-| رمزارز USDT (تتر)  شبکه: **BEP20 (BNB Smart Chain)**<br>آدرس | **همه‌ی کشورها** (هر جا که کیف پول یا صرافی رمزارز در دسترس باشد) | `0x4319c7ad3dd5099d93f8128b68494486b01bede1` |
+| روش | قابل استفاده در |
+|---|---|
+| کارت بانکی ایران | **فقط ایران** (کارت‌های بانکی ایرانی عضو شبکه‌ی شتاب) |
+| رمزارز USDT (تتر) در شبکه‌ی **BEP20 (BNB Smart Chain)** | **همه‌ی کشورها** (هر جا که کیف پول یا صرافی رمزارز در دسترس باشد) |
+
+شماره و آدرس را فقط از همین‌جا یا صفحه‌ی «درباره» در برنامه کپی کنید. دکمه‌ی کپی روی هر کادر زیر، مقدار را دقیق کپی می‌کند.
+
+**شماره‌ی کارت بانکی** (6219 8618 3801 9973):
+
+```
+6219861838019973
+```
+
+**آدرس USDT، فقط شبکه‌ی BEP20 (BNB Smart Chain):**
+
+```
+0x4319c7ad3dd5099d93f8128b68494486b01bede1
+```
 
 فقط USDT را از شبکه‌ی BEP20 بفرستید؛ ارسال رمزارز دیگر یا از شبکه‌ی دیگر باعث از دست رفتن مبلغ می‌شود.
 
