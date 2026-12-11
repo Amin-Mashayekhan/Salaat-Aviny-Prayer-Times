@@ -22,7 +22,7 @@ plays the azan on time. It is a from-scratch rewrite, in Flutter, of the old *Av
 | iOS app | not available yet (needs an Apple developer account) |
 
 The installer is not code-signed yet, so Windows SmartScreen may warn on the first run: press
-**More info**, then **Run anyway**. Free signing through SignPath Foundation has been applied for; see the
+**More info**, then **Run anyway**. Free signing through the SignPath Foundation programme is being set up; see the
 [Code signing policy](CODE_SIGNING_POLICY.md). `Salaat-Checksums-SHA256.txt` lets you check the download. Release 1.1.0 still uses the older names (`Salaat-Setup.exe`, `Salaat-windows-x64.zip`, `Salaat-android.apk`, `Salaat-linux-x64.tar.gz`, `Salaat-macos.zip`, `SHA256SUMS.txt`).
 
 ## Features
@@ -134,8 +134,8 @@ amin.mashayekhan@gmail.com
 
 ## Code signing policy
 
-Windows releases are to be signed through the SignPath Foundation open-source programme (applied for;
-releases up to 1.1.0 are unsigned). Who may change, review and approve, what is signed, and what the
+Windows releases are to be signed through the SignPath Foundation open-source programme (not accepted
+yet; every release so far is unsigned). Who may change, review and approve, what is signed, and what the
 program sends over the network: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## Licence

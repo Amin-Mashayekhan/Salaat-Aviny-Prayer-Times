@@ -130,3 +130,6 @@ details.more p, details.more ul { margin: 0 0 12px; color: var(--muted); }
   .gallery { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Keeps a short name, such as "SignPath Foundation", on one line. */
+.nowrap { white-space: nowrap; }

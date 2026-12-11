@@ -1,8 +1,8 @@
 # Code signing policy
 
-**Status:** applied for free code signing through the SignPath Foundation open-source programme.
+**Status:** free code signing through the SignPath Foundation open-source programme is being set up.
 Until the application is accepted, the Windows files are not signed, and Windows shows "Windows
-protected your PC" when the installer is opened. Releases up to and including 1.1.0 are unsigned.
+protected your PC" when the installer is opened. Every release so far is unsigned.
 
 Once the project is accepted, Windows releases are signed as follows:
 
